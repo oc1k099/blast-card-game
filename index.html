@@ -1,0 +1,3186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLAST! Team card game</title>
+<meta name="claude:search" content="An online team card game about avoiding bombs. Players join from their own phones with a room code, sit alternating by team, play action cards and try not to draw a bomb; teammates can hand over a Defuse to save each other. Mustard-yellow table with white cards, bomb-odds meter, and a pass-and-play mode for one device. Rules guide is in Mongolian.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: шуугиантай үдэшлэгийн хөзөр — хурдан, хөгжилтэй, тод
+   IDEA: шар ширээн дээр тавьсан хөзөр ба бөмбөгийн хэмжигч
+   PICTURE: тоглогчдын суудлын эгнээ, бөмбөгийн магадлалын хэмжигч, гарын картууд
+   COLOUR/TYPE: гичий шар талбай, хар бэх, цагаан карт, улаан дохио; Russo One + Rubik
+   LAYOUT: нэг багана; дээр төлөв, дунд үйлдэл, доор гар */
+:root{color-scheme:light dark;--bg:light-dark(#f4c430,#231c10);--ink:light-dark(#1d1708,#f6ecd2);--card:light-dark(#fffdf6,#3a2f1c);--line:light-dark(#1d170833,#f6ecd244);--soft:light-dark(#fff3c4,#2e2515);--red:#e5484d;--mut:light-dark(#5b4a1e,#cdbb8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--card);padding:8px 14px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg)}button.dang{background:var(--red);color:#fff;border-color:var(--red)}
+input{min-height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--card);padding:8px 12px;font-size:16px}
+h1,h2,.disp{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.05}
+.wrap{max-width:860px;margin:0 auto;padding:12px max(4vw,12px) 40px}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:16px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:clamp(34px,8vw,52px);margin:6px 0;letter-spacing:.5px}
+header h1 b{color:var(--red);font-weight:400}
+.pill{border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:700;background:var(--card)}
+</style>
+<div class="wrap">
+<header><div><h1>BLAST<b>!</b></h1><div class="mut">A team card game with bombs</div></div><div class="row" id="hdr"></div></header>
+
+<style>
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:640px){.home{grid-template-columns:minmax(0,1fr)}}
+.home .box{margin:0}.home h2{font-size:24px;margin:0 0 8px}
+.home label{display:block;font-weight:600;margin:8px 0 4px}
+.home input{width:100%}
+.bombart{display:flex;justify-content:center;padding:4px 0 0}
+</style>
+<main id="app">
+<section class="home">
+ <div class="box">
+  <h2>Play online</h2>
+  <label for="nm">Your name</label><input id="nm" maxlength="16" placeholder="e.g. Bat" autocomplete="nickname">
+  <div class="row" style="margin-top:12px"><button class="pri" id="bCreate" disabled>Create new game</button></div>
+  <label for="cd">Or join a friend with a code</label>
+  <div class="row"><input id="cd" maxlength="4" placeholder="CODE" style="text-transform:uppercase;width:120px;flex:none"><button id="bJoin" disabled>Join</button></div>
+  <p class="mut" id="onl">Checking online connection…</p>
+ </div>
+ <div class="box">
+  <h2>One device</h2>
+  <p>Pass one phone or computer around the table. No account or internet needed.</p>
+  <button id="bLocal">Pass and play</button>
+  <div class="bombart"><svg width="150" height="120" viewBox="0 0 150 120" aria-hidden="true"><ellipse cx="72" cy="112" rx="44" ry="6" fill="currentColor" opacity=".15"/><circle cx="70" cy="68" r="40" fill="#1d1708"/><circle cx="56" cy="54" r="11" fill="#fff" opacity=".18"/><rect x="82" y="20" width="18" height="16" rx="3" transform="rotate(35 91 28)" fill="#5b4a1e"/><path d="M98 22 q14 -16 26 -6" stroke="#5b4a1e" stroke-width="4" fill="none"/><g fill="#e5484d"><circle cx="126" cy="14" r="7"/></g><g stroke="#e5484d" stroke-width="3"><path d="M126 2v-0M136 8l4-3M138 18l5 1"/></g></svg></div>
+ </div>
+</section>
+</main>
+
+<style>
+.status{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.turn h2{font-size:clamp(22px,5.5vw,36px);margin:2px 0}
+.meter{height:18px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--soft)}
+.meter i{display:block;height:100%;background:var(--red);transition:width .4s}
+.odds b{font-family:"Russo One";font-size:clamp(34px,8vw,48px);line-height:1}
+.seats{display:flex;flex-wrap:wrap;gap:6px}
+.seat{border:2px solid var(--ink);border-radius:12px;padding:4px 10px;background:var(--card);font-size:14px;display:flex;gap:6px;align-items:center}
+.seat.cur{background:var(--ink);color:var(--bg)}.seat.dead{opacity:.45;text-decoration:line-through}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid #0003}
+.prompt{border-width:3px}.prompt.alarm{background:var(--red);color:#fff;border-color:#7a0f12}
+.prompt.alarm button{border-color:#fff}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:currentColor}
+.hand{display:flex;flex-wrap:wrap;gap:8px}
+.c{--cc:#666;flex:none;width:100px;height:144px;border:3px solid var(--ink);border-radius:14px;padding:6px 6px 8px;background:radial-gradient(circle at 28% 18%,#ffffff55,transparent 55%),radial-gradient(circle at 80% 110%,#0000004d,transparent 60%),var(--cc);color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 var(--ink);position:relative;overflow:hidden;font-weight:500;transition:transform .15s}
+.c::after{content:"";position:absolute;inset:4px;border:1.5px solid #ffffff59;border-radius:10px;pointer-events:none}
+.c .st{align-self:stretch;font-size:9px;font-weight:700;opacity:.85;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c svg{width:62px;height:62px;flex:none;margin-top:6px;color:var(--cc);filter:drop-shadow(0 3px 0 #00000040)}
+.c .n{font-family:"Russo One",Rubik,sans-serif;font-size:13px;line-height:1.05;text-align:center;margin-top:auto;text-shadow:0 2px 0 #00000059;overflow-wrap:anywhere}
+.c.bomb{border-color:#e5484d}.c.bomb::after{border-color:#e5484d88}
+.c.sel{transform:translateY(-10px) rotate(-2deg);box-shadow:0 10px 0 var(--ink);outline:3px solid var(--red);outline-offset:2px}
+.c.mini{width:76px;height:108px;padding:5px 4px 6px}.c.mini svg{width:44px;height:44px;margin-top:2px}.c.mini .n{font-size:11px}.c.mini .st{font-size:8px}
+.c.big{width:150px;height:214px;cursor:default}.c.big svg{width:100px;height:100px;margin-top:10px}.c.big .n{font-size:19px}.c.big .st{font-size:11px}
+button.c{min-height:0}.c.back{--cc:#3a2f1c}
+.tag{border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;color:#fff;background:#3a2f1c}button.c:disabled{opacity:1;cursor:default}
+.detail{display:flex;gap:16px;align-items:flex-start;margin-top:12px;background:var(--soft);border-radius:14px;padding:12px}
+.detail p{margin:6px 0 0}
+.ref{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ref .it{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:8px;font-size:14px}
+.info{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
+.log{max-height:220px;overflow:auto;font-size:14px;padding-left:18px;margin:0}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.team{border:2px solid var(--ink);border-radius:14px;padding:10px;background:var(--soft)}
+.team h3{margin:0 0 6px;display:flex;gap:6px;align-items:center}
+.cover{position:fixed;inset:0;background:var(--bg);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.posin{width:90px;flex:none}
+.qrrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0}.qr{width:180px;height:180px;flex:none;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px}.qr svg{width:100%;height:100%;display:block}
+</style>
+<script>
+/* ===== BLAST! engine ===== */
+const NOPE_MS=4000, BOMB_MS=20000, WAIT_MS=30000;
+const ANIM=['camel','marmot','wolf','goat','eagle'];
+const SETS={base:'Base',imp:'Time Bomb',str:'Armor',bark:'Twins',zom:'Revival',gve:'Good vs Evil',agg:'Aggro',peek:'Creepy',rage:'Rage'};
+const TEAMS=[{n:'Red',c:'#e5484d'},{n:'Blue',c:'#3e8ef7'},{n:'Green',c:'#30a46c'},{n:'Yellow',c:'#f5b700'},{n:'Pink',c:'#d6409f'}];
+// k: [name, colour, pack, count per 5 players, fixed count?, guide text (Mongolian)]
+const K={
+ bomb:['Bomb','#17151c','base',0,0,'Сугалбал тэснэ. Defuse-ээр тайлахгүй бол тоглоомоос хасагдана. Багийн гишүүн тань Defuse-ээ өгч аварч болно.'],
+ defuse:['Defuse','#2f9e5b','base',0,0,'Bomb сугалахад хэрэглэнэ. Bomb-ийг овоонд буцааж хийх ба хаана хийхээ өөрөө сонгоно. Багийн гишүүндээ өгч ч болно.'],
+ attack:['Attack 2x','#e5484d','base',4,0,'Карт сугалахгүйгээр ээлжээ дуусгана. Дараагийн хүн 2 удаа дараалан тоглоно.'],
+ skip:['Skip','#3e8ef7','base',4,0,'Карт сугалахгүйгээр ээлжээ дуусгана.'],
+ future:['See the Future 3x','#8e4ec6','base',5,0,'Овооны дээрх 3 картыг зөвхөн та харна.'],
+ shuffle:['Shuffle','#a1724e','base',4,0,'Овоог холино.'],
+ nope:['Nope','#c2185b','base',5,0,'Бусдын тоглосон картыг хүчингүй болгоно. Хэзээ ч тоглож болно. Bomb, Defuse, Twin, Revive-д хэрэглэж болохгүй.'],
+ favor:['Favor','#64748b','base',4,0,'Нэг тоглогчийг сонгоно. Тэр өөрийн сонгосон 1 картаа танд өгнө.'],
+ camel:['Camel','#a87a3d','base',4,0,'Амьтны карт. Ганцаараа юу ч хийхгүй. Ижил 2-ыг хамт тоглобол бусдаас санамсаргүй 1 карт авна. Ижил 3 бол хүссэн картаа нэрлэж авна. 5 өөр амьтан бол хаягдлаас 1 карт авна.'],
+ marmot:['Marmot','#8d5f36','base',4,0,'Амьтны карт. Ижил 2 эсвэл 3-ыг хамт, эсвэл 5 өөр амьтныг хамт тоглоно (Camel-ийн тайлбарыг хар).'],
+ wolf:['Wolf','#5d6773','base',4,0,'Амьтны карт. Ижил 2 эсвэл 3-ыг хамт, эсвэл 5 өөр амьтныг хамт тоглоно (Camel-ийн тайлбарыг хар).'],
+ goat:['Goat','#6f8a3a','base',4,0,'Амьтны карт. Ижил 2 эсвэл 3-ыг хамт, эсвэл 5 өөр амьтныг хамт тоглоно (Camel-ийн тайлбарыг хар).'],
+ eagle:['Eagle','#5a4632','base',4,0,'Амьтны карт. Ижил 2 эсвэл 3-ыг хамт, эсвэл 5 өөр амьтныг хамт тоглоно (Camel-ийн тайлбарыг хар).'],
+ timebomb:['Time Bomb','#ff6b00','imp',1,1,'Эхний удаа сугалбал тэсрэхгүй: овоонд буцааж хийнэ, гэхдээ хаана байгааг бүгд харна. Хоёр дахь удаа сугалсан хүн шууд хасагдана, Defuse тус болохгүй.'],
+ reverse:['Reverse','#0ea5a4','imp',4,0,'Тоглох дарааллыг эсрэг эргүүлнэ. Карт сугалахгүйгээр ээлжээ дуусгана.'],
+ bottom:['Draw From the Bottom','#2563eb','imp',4,0,'Овооны хамгийн доороос 1 карт сугалж ээлжээ дуусгана.'],
+ target:['Targeted Attack 2x','#b91c1c','imp',3,0,'Хүссэн тоглогчоо сонгоно. Тэр 2 удаа дараалан тоглоно. Та карт сугалахгүй.'],
+ wild:['Wild Animal','#c2410c','imp',4,0,'Ямар ч амьтны карт болж чадна.'],
+ alter:['Alter the Future 3x','#6d28d9','imp',4,0,'Овооны дээрх 3 картыг харж, дарааллыг нь өөрчилнө.'],
+ share:['Share the Future 3x','#9333ea','imp',2,0,'Овооны дээрх 3 картыг харж, дарааллыг нь өөрчилнө. Дараа нь дараагийн тоглогчид харуулна.'],
+ armor:['Armor','#475569','str',1,0,'Гартаа байхад Bomb сугалбал тэсрэхгүй, гартаа хадгалж болно. Armor-оо алдвал хадгалсан Bomb тэснэ.'],
+ superskip:['Super Skip','#1d4ed8','str',1,0,'Карт сугалахгүйгээр үлдсэн бүх ээлжээ нэг дор дуусгана (Attack-аар олон ээлж авсан байсан ч).'],
+ future5:['See the Future 5x','#7c3aed','str',1,0,'Овооны дээрх 5 картыг зөвхөн та харна.'],
+ alter5:['Alter the Future 5x','#5b21b6','str',1,0,'Овооны дээрх 5 картыг харж, дарааллыг нь өөрчилнө.'],
+ swap:['Swap Top and Bottom','#0891b2','str',3,0,'Овооны хамгийн дээрх, хамгийн доорх картын байрыг солино.'],
+ bombrain:['Bomb Rain','#dc2626','str',1,0,'Овоонд байгаа бүх Bomb хамгийн дээр гарна. Та карт сугалахгүйгээр ээлжээ дуусгана, тэгэхээр дараагийн хүн аюулд орно!'],
+ curse:['Blind Curse','#3f3f46','str',2,0,'Нэг тоглогчийг сохор болгоно: тэр картаа харж чадахгүй, карт тоглох үед санамсаргүй нэг нь тоглогдоно. Дараагийн удаа карт сугалмагц дахин хардаг болно.'],
+ mark:['Mark','#be185d','str',3,0,'Нэг тоглогчийн санамсаргүй 1 картыг бүх хүнд харагддаг болгоно.'],
+ garbage:['Garbage Collection','#57534e','str',1,0,'Хүн бүр (та ч мөн) гараасаа 1 карт сонгож овоонд хийнэ. Дараа нь овоог холино.'],
+ bark:['Twin','#db2777','bark',2,1,'Нөгөө Twin картыг барьж байгаа хүн Defuse хэрэглэх ёстой, эс бөгөөс хасагдана. Хэн ч барихгүй бол карт таны өмнө үлдэж, хэн нэгэн нөгөөг нь тоглоход та бай болно. Хоёуланг нь барьвал хүссэн хүнээ сонгоно.'],
+ bury:['Bury','#78716c','bark',2,0,'Овооны дээд картыг харж, овоонд хүссэн газраа буцааж хийнэ. Энэ нь таны карт сугалалтыг орлоно.'],
+ tower:['Tower of Power','#ca8a04','bark',1,1,'Тоглосны дараа хэн нэгэн танаас карт авах гэвэл таны гараас биш, титэм доорх 6 нөөц картаас авна.'],
+ personal:['Personal Attack 3x','#ea580c','bark',3,0,'Та өөрөө 3 удаа дараалан тоглоно (одоогийн ээлжийг оруулаад).'],
+ potluck:['Potluck','#a16207','bark',2,0,'Тоглогч бүр (танаас эхлээд) гараасаа 1 карт сонгож овооны дээр тавина.'],
+ itt:["I'll Take That",'#0f766e','bark',3,0,'Нэг тоглогчийг сонгоно. Тэр дараагийн удаа сугалсан картаа танд өгнө. Bomb байвал Bomb нь танд ирнэ!'],
+ alternow:['Alter the Future 3x NOW','#4c1d95','bark',2,0,'Овооны дээрх 3 картыг харж, дарааллыг нь өөрчилнө. Бусдын ээлжинд ч тоглож болно.'],
+ revive:['Revive','#16a34a','zom',3,0,'Bomb сугалах үед Defuse-ийн оронд хэрэглэнэ. Хасагдсан хүн байвал нэгийг нь буцааж тоглоомд оруулна. Дараа нь Bomb-ийг (амилуулсан бол 2 Bomb) овоонд нууж хийнэ.'],
+ clone:['Clone','#0d9488','zom',2,0,'Хаягдлын хамгийн дээд картын үйлдлийг дахин хийнэ.'],
+ dig:['Dig Deeper','#92400e','zom',2,0,'Овооны дээд картыг харна. Түүнийг авах эсвэл оронд нь дараагийн картыг авна. Ээлж дуусна.'],
+ attackdead:['Attack of the Dead','#4d7c0f','zom',2,0,'Карт сугалахгүйгээр ээлжээ дуусгана. Дараагийн хүн хасагдсан хүн бүрийн тоогоор 3 удаа тоглоно. Хасагдсан хүн байхгүй бол тоглож болохгүй.'],
+ feed:['Feed the Dead','#65a30d','zom',2,0,'Хасагдсан нэг хүнийг сонгоно. Танаас бусад хүн бүр түүнд 1 карт өгнө. Тэр амилбал эдгээр картаа ашиглана. Хэзээ ч тоглож болно.'],
+ robber:['Grave Robber','#3f6212','zom',2,0,'Хасагдсан хүмүүсийн гарт байгаа картаас тус бүр 1-ийг овоонд хийж, овоог холино.'],
+ clair:['Clairvoyance','#7e22ce','zom',2,0,'Хэн нэгэн Revive хэрэглэж Bomb нууж байх үед тоглоно. Bomb хаана нуугдсаныг та харна.'],
+ heck:['Raising Heck','#b45309','zom',2,0,'Овооны хамгийн доод картыг харна. Түүнийг авах эсвэл овооны дээр тавина. Ээлж дуусна.'],
+ shufflenow:['Shuffle NOW','#78350f','zom',2,0,'Овоог холино. Бусдын ээлжинд ч тоглож болно.'],
+ armageddon:['Armageddon','#7f1d1d','gve',2,0,'Angel, Demon хоёр ширээн дээр байх үед тоглоно. Нэг хүнийг сонгоно: та хоёрын нэг нь Angel (сайн карт), нөгөө нь Demon (тэсэрнэ) авна. Тэр хүн өөрт ирсэн картыг солих эсэхээ сонгоно.'],
+ angel:['Angel','#eab308','gve',0,0,'Хүссэн картынхаа үйлдлээр тоглоно (Nope-оос бусад). Тоглосны дараа ширээн дээр буцна.'],
+ demon:['Demon','#450a0a','gve',0,0,'Үүнийг авсан хүн Defuse хэрэглэхгүй бол хасагдана.'],
+ steal:['Steal','#be123c','agg',3,0,'Нэг тоглогчоос санамсаргүй 1 карт авна.'],
+ wreck:['Wreck','#9f1239','agg',2,0,'Нэг тоглогчийн санамсаргүй 1 картыг хаягдалд хаяна.'],
+ peek:['Peek','#4338ca','peek',3,0,'Нэг тоглогчийн бүх картыг нууцаар харна.'],
+ reveal3:['Reveal the Future 3x','#4f46e5','peek',2,0,'Овооны дээрх 3 картыг бүх хүнд харуулна.'],
+ boobytrap:['Booby Trap','#7f1d1d','rage',2,0,'Сугалахад аюулгүй, гартаа хадгална. Харин хэн нэгэн танаас үүнийг авбал түүн дээр тэснэ.']
+};
+const ACT=new Set(['attack','skip','future','shuffle','favor','reverse','bottom','target','alter','share','superskip','future5','alter5','swap','bombrain','curse','mark','garbage','bury','tower','personal','potluck','itt','alternow','clone','dig','attackdead','feed','robber','heck','shufflenow','armageddon','steal','wreck','peek','reveal3']);
+const NOW=new Set(['alternow','shufflenow','feed']);
+const NEEDT=new Set(['favor','target','steal','wreck','peek','pair','triple','curse','mark','itt','armageddon','bark2','feed']);
+const CLONEABLE=new Set([...ACT].filter(k=>!['clone','tower','armageddon'].includes(k)));
+const ANGEL_AS=[...ACT].filter(k=>!['clone','tower','armageddon'].includes(k));
+const isBomb=k=>k==='bomb'||k==='timebomb';
+const isAnim=k=>ANIM.includes(k)||k==='wild';
+const rnd=n=>Math.floor(Math.random()*n);
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const clean=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,16)||'Player';
+const nm=(s,u)=>s.players[u]?s.players[u].name:'?';
+const kn=k=>K[k]?K[k][0]:k;
+const strip=c=>{delete c.m;return c};
+
+function newGame(code,uid,name){
+ return {v:2,code,host:uid,phase:'lobby',settings:{teams:2,short:1,exp:{imp:1,str:1,bark:1,zom:1,gve:1,agg:0,peek:0,rage:0}},
+  players:{[uid]:{name:clean(name),team:0,alive:true,hand:[],j:1}},order:[],cur:0,turns:1,dir:1,deck:[],discard:[],
+  tbUp:false,pending:null,waits:[],log:[],lastSeq:{},priv:{},winner:null,nid:2,rev:0,mat:null,stash:[],rage:null};
+}
+function log(s,m){s.log.push(m);if(s.log.length>60)s.log.splice(0,s.log.length-60)}
+function teamCount(s,t){return Object.values(s.players).filter(p=>p.team===t).length}
+function smallestTeam(s){let b=0;for(let t=1;t<s.settings.teams;t++)if(teamCount(s,t)<teamCount(s,b))b=t;return b}
+function priv(s,u,title,cards){s.priv[u]={title,cards:cards.map(c=>c.k),r:s.rev+1}}
+function bombOdds(s){const d=s.deck;if(!d.length)return 0;let b=0;for(const c of d)if(isBomb(c.k))b++;return b/d.length}
+const deadList=s=>s.order.filter(u=>!s.players[u].alive);
+const aliveList=s=>s.order.filter(u=>s.players[u].alive);
+
+function start(s){
+ const ids=Object.keys(s.players);
+ const teams=[];for(let t=0;t<s.settings.teams;t++)teams.push(ids.filter(u=>s.players[u].team===t).sort((a,b)=>s.players[a].j-s.players[b].j));
+ const used=teams.filter(t=>t.length);if(used.length<2)return false;
+ const order=[];const mx=Math.max(...used.map(t=>t.length));
+ for(let i=0;i<mx;i++)for(const t of used)if(t[i])order.push(t[i]);
+ s.order=order;const n=order.length,sc=Math.ceil(n/5),e=s.settings.exp;
+ const mk=k=>({i:s.nid++,k});let d=[];
+ for(const k in K){const [, ,set,c,fixed]=K[k];if(!c||k==='timebomb')continue;if(set!=='base'&&!e[set])continue;const cnt=fixed?c:c*sc;for(let i=0;i<cnt;i++)d.push(mk(k))}
+ shuf(d);
+ const want=n*7+n*5+8+(d.some(c=>c.k==='tower')?6:0);
+ if(s.settings.short!==0&&d.length>want){const keep=d.filter(c=>c.k==='bark'||c.k==='tower');d=[...keep,...d.filter(c=>c.k!=='bark'&&c.k!=='tower').slice(0,want-keep.length)];shuf(d)}
+ for(const u of order){const p=s.players[u];Object.assign(p,{alive:true,blind:false,front:[],itt:null,tower:false,stash:[]});p.hand=[mk('defuse'),...d.splice(0,7)]}
+ s.stash=[];if(d.some(c=>c.k==='tower'))for(let i=d.length-1;i>=0&&s.stash.length<6;i--)if(d[i].k!=='tower'&&d[i].k!=='bark')s.stash.push(d.splice(i,1)[0]);
+ const extraDef=n<=3?2:Math.max(0,6*sc-n);for(let i=0;i<extraDef;i++)d.push(mk('defuse'));
+ const tb=e.imp?1:0;for(let i=0;i<Math.max(1,n-1-tb);i++)d.push(mk('bomb'));if(tb)d.push(mk('timebomb'));
+ s.deck=shuf(d);s.discard=[];s.phase='play';s.cur=0;s.turns=1;s.dir=1;s.tbUp=false;s.pending=null;s.waits=[];s.priv={};s.winner=null;s.log=[];
+ s.mat=e.gve?{god:true,devil:true}:null;s.rage=e.rage?order[rnd(n)]:null;
+ log(s,'Game started! '+n+' players, '+used.length+' teams. First turn: '+nm(s,order[0]));
+ return true;
+}
+function nextIdx(s,i){const L=s.order.length;for(let k=1;k<=L;k++){const j=((i+s.dir*k)%L+L)%L;if(s.players[s.order[j]].alive)return j}return i}
+function endTurn(s){s.turns--;if(s.turns<=0){s.cur=nextIdx(s,s.cur);s.turns=1}}
+function passAttack(s,idx,add){const extra=s.turns>1?s.turns:0;s.cur=idx;s.turns=extra+add;log(s,nm(s,s.order[idx])+' must take '+s.turns+' turns')}
+function pushWait(s,w,now){w.until=now+(w.t==='bomb'?BOMB_MS:WAIT_MS);s.waits.push(w)}
+function finishWait(s,now){s.waits.shift();if(s.waits[0])s.waits[0].until=now+(s.waits[0].t==='bomb'?BOMB_MS:WAIT_MS)}
+function checkWin(s){
+ const alive=new Set(aliveList(s).map(u=>s.players[u].team));
+ if(alive.size<=1&&s.phase==='play'){s.phase='over';s.winner=alive.size?[...alive][0]:-1;s.pending=null;s.waits=[];log(s,(s.winner>=0?TEAMS[s.winner].n+' team wins!':'Draw'))}
+}
+function eliminate(s,u){
+ const p=s.players[u];if(!p.alive)return;p.alive=false;p.blind=false;
+ for(const c of p.hand)if(!isBomb(c.k))s.discard.push(strip(c));else s.deck.splice(rnd(s.deck.length+1),0,c);p.hand=[];
+ for(const c of p.front||[])s.discard.push({i:s.nid++,k:c});p.front=[];
+ if(p.tower){s.discard.push(...(p.stash||[]));p.stash=[]}
+ log(s,p.name+' EXPLODED and is out');
+ if(s.rage===u){s.rage=s.order[nextIdx(s,s.order.indexOf(u))];log(s,'Rage token passes to '+nm(s,s.rage))}
+ for(const q of Object.values(s.players))if(q.itt===u)q.itt=null;
+ s.waits=s.waits.filter((w,i)=>i===0||w.who!==u);
+ if(s.order[s.cur]===u){s.cur=nextIdx(s,s.cur);s.turns=1}
+ checkWin(s);
+}
+function startBomb(s,u,card,end,now,extra){log(s,nm(s,u)+(card&&card.k==='bomb'?' drew a BOMB!':' must Defuse or explode!'));pushWait(s,Object.assign({t:'bomb',who:u,card,end},extra||{}),now)}
+function booby(s,u,c,now){log(s,'It was a BOOBY TRAP! It explodes on '+nm(s,u));s.discard.push(c);startBomb(s,u,null,false,now,{booby:true})}
+function receive(s,u,card,now){
+ const p=s.players[u];strip(card);
+ if(card.k==='bomb'){const has=p.hand.some(c=>c.k==='armor'),held=p.hand.some(c=>c.k==='bomb');
+  if(has&&!held){p.hand.push(card);log(s,p.name+' wears Armor and keeps the Bomb in hand');return}
+  startBomb(s,u,card,false,now);return}
+ p.hand.push(card);
+}
+function checkArmor(s,u,now){
+ const p=s.players[u];if(!p||!p.alive)return;if(p.hand.some(c=>c.k==='armor'))return;
+ const bs=p.hand.filter(c=>c.k==='bomb');if(!bs.length)return;
+ p.hand=p.hand.filter(c=>c.k!=='bomb');log(s,p.name+' lost their Armor!');for(const b of bs)startBomb(s,u,b,false,now);
+}
+// a steal from a player (tower of power redirects)
+function pullFrom(s,from){const F=s.players[from];
+ if(F.tower&&F.stash&&F.stash.length){log(s,'Tower of Power! The card comes from '+F.name+"'s crown");return F.stash.splice(rnd(F.stash.length),1)[0]}
+ if(!F.hand.length)return null;return F.hand.splice(rnd(F.hand.length),1)[0];
+}
+function takeRandom(s,from,to,now){
+ const c=pullFrom(s,from);if(!c){log(s,'No card to take');return}
+ log(s,nm(s,to)+' took a card from '+nm(s,from));
+ if(c.k==='boobytrap'){booby(s,to,c,now);checkArmor(s,from,now);return}
+ priv(s,to,'You took',[c]);receive(s,to,c,now);checkArmor(s,from,now);
+}
+// handles a card that a player takes from the deck as their draw
+function takeDrawn(s,u,card,now,endIt){
+ const p=s.players[u];
+ if(card.k==='bomb'){const ex={};if(p.hand.some(c=>c.k==='armor')&&!p.hand.some(c=>c.k==='bomb'))ex.canHold=true;startBomb(s,u,card,endIt,now,ex);return}
+ if(card.k==='timebomb'){
+  if(!s.tbUp){s.tbUp=true;log(s,nm(s,u)+' drew the Time Bomb! It goes back face up');pushWait(s,{t:'place',who:u,card,end:endIt,tb:true},now);return}
+  log(s,nm(s,u)+' drew the face-up Time Bomb');if(!endIt&&s.order[s.cur]!==u){}eliminate(s,u);return}
+ p.hand.push(card);priv(s,u,'You got',[card]);if(endIt)endTurn(s);
+}
+function deckOut(s){
+ for(const u of s.order){const p=s.players[u];if(p.alive&&p.hand.some(c=>c.k==='bomb')){log(s,'Deck ran out while '+p.name+' was still holding a Bomb');p.hand=p.hand.filter(c=>c.k!=='bomb');eliminate(s,u)}}
+ if(s.phase!=='play')return;s.deck=[];
+ const cnt={};for(const u of s.order){const p=s.players[u];if(p.alive)cnt[p.team]=(cnt[p.team]||0)+1}
+ const best=Math.max(...Object.values(cnt));const top=Object.keys(cnt).filter(t=>cnt[t]===best);
+ s.phase='over';s.winner=top.length===1?+top[0]:-1;s.pending=null;s.waits=[];
+ log(s,'The deck ran out! '+(s.winner>=0?TEAMS[s.winner].n+' team wins with the most players alive':'Draw: teams tied on players alive'));
+}
+function draw(s,u,idx,now){
+ const card=s.deck.splice(idx,1)[0];if(!card){deckOut(s);return}
+ const p=s.players[u];if(p.blind){p.blind=false;log(s,p.name+' can see again')}
+ if(p.itt&&s.players[p.itt]&&s.players[p.itt].alive&&p.itt!==u){const to=p.itt;p.itt=null;s.discard.push({i:s.nid++,k:'itt'});
+  log(s,p.name+" drew a card and must hand it over (I'll Take That) to "+nm(s,to));
+  if(card.k==='timebomb'&&s.tbUp){log(s,nm(s,to)+' received the face-up Time Bomb');endTurn(s);eliminate(s,to);return}
+  if(isBomb(card.k)){endTurn(s);takeDrawn(s,to,card,now,false);return}
+  priv(s,to,'Handed to you',[card]);s.players[to].hand.push(card);log(s,p.name+' drew a card');endTurn(s);return}
+ if(!isBomb(card.k))log(s,p.name+' drew a card');
+ takeDrawn(s,u,card,now,true);
+}
+function classify(s,ks){
+ if(ks.length===1){const k=ks[0];
+  if(k==='clone'){const t=s.discard[s.discard.length-1];if(t&&CLONEABLE.has(t.k))return{kind:t.k,clone:true};return null}
+  if(k==='bark')return{kind:'bark'};if(k==='angel')return{kind:'angel'};
+  return ACT.has(k)?{kind:k}:null}
+ if(ks.length===2&&ks[0]==='bark'&&ks[1]==='bark')return{kind:'bark2'};
+ if(!ks.every(isAnim))return null;
+ const real=ks.filter(k=>k!=='wild');
+ if(ks.length===2||ks.length===3){if(new Set(real).size>1)return null;return{kind:ks.length===2?'pair':'triple'}}
+ if(ks.length===5){if(new Set(real).size!==real.length)return null;return{kind:'five'}}
+ return null;
+}
+function needsTarget(kind){return NEEDT.has(kind)}
+function validTarget(s,u,kind,t){
+ const T=s.players[t];if(!T||!s.order.includes(t))return false;
+ if(kind==='feed')return !T.alive;
+ if(kind==='itt'&&T.itt)return false;
+ return T.alive&&t!==u;
+}
+function canPlayKind(s,u,kind){
+ if(kind==='attackdead'||kind==='robber'||kind==='feed')return deadList(s).length>0;
+ if(kind==='armageddon')return !!(s.mat&&s.mat.god&&s.mat.devil);
+ return true;
+}
+function play(s,u,a,now){
+ const p=s.players[u];if(!p||!p.alive||s.phase!=='play'||s.pending||s.waits.length)return;
+ const ids=[...new Set(a.ids||[])];const cards=ids.map(i=>p.hand.find(c=>c.i===i));
+ if(!cards.length||cards.some(c=>!c))return;
+ let cl=classify(s,cards.map(c=>c.k));if(!cl)return;
+ const myTurn=s.order[s.cur]===u;
+ let kind=cl.kind,label;
+ if(kind==='angel'){if(!ANGEL_AS.includes(a.as))return;kind=a.as;label='Angel as '+kn(kind)}
+ if(!myTurn&&!NOW.has(kind))return;
+ if(kind==='bark'&&p.front&&p.front.includes('bark'))kind='bark2';
+ if(!canPlayKind(s,u,kind))return;
+ if(needsTarget(kind)&&!validTarget(s,u,kind,a.target))return;
+ if(kind==='triple'&&!K[a.named])return;
+ p.hand=p.hand.filter(c=>!ids.includes(c.i));
+ for(const c of cards){if(c.k==='angel'){if(s.mat)s.mat.god=true}else if(c.k!=='bark')s.discard.push(strip(c))}
+ // Twin: cannot be Noped, resolves now, turn continues
+ if(kind==='bark'||kind==='bark2'){
+  if(kind==='bark2'){p.front=(p.front||[]).filter(k=>k!=='bark');s.discard.push({i:s.nid++,k:'bark'},{i:s.nid++,k:'bark'});log(s,p.name+' plays both Twins on '+nm(s,a.target));startBomb(s,a.target,null,false,now);return}
+  let h=s.order.find(x=>x!==u&&s.players[x].alive&&(s.players[x].hand.some(c=>c.k==='bark')||(s.players[x].front||[]).includes('bark')));
+  if(!h){p.front=[...(p.front||[]),'bark'];log(s,p.name+' plays a Twin. Nobody has the other, so it waits in front of '+p.name);return}
+  const H=s.players[h];const bi=H.hand.findIndex(c=>c.k==='bark');if(bi>=0)H.hand.splice(bi,1);else H.front=H.front.filter(k=>k!=='bark');
+  s.discard.push({i:s.nid++,k:'bark'},{i:s.nid++,k:'bark'});log(s,p.name+' plays a Twin: '+H.name+' holds the other one!');startBomb(s,h,null,false,now);return}
+ label=label||(kind==='pair'?'Pair':kind==='triple'?'Three of a Kind':kind==='five'?'Five Different':(cl.clone?'Clone > ':'')+kn(kind));
+ s.pending={by:u,kind,target:a.target||null,named:a.named||null,nopes:0,until:now+NOPE_MS,label};
+ log(s,p.name+': '+label+(a.target?' > '+nm(s,a.target):'')+(a.named?' (asks for '+kn(a.named)+')':''));
+ checkArmor(s,u,now);
+}
+function blindPlay(s,u,now){
+ const p=s.players[u];if(!p||!p.alive||!p.blind||s.phase!=='play'||s.pending||s.waits.length||s.order[s.cur]!==u||!p.hand.length)return;
+ const c=p.hand[rnd(p.hand.length)];log(s,p.name+' (Blind) plays a random card: '+kn(c.k));
+ let cl=classify(s,[c.k]);let kind=cl&&cl.kind;
+ if(kind==='angel'){kind=ANGEL_AS[rnd(ANGEL_AS.length)]}
+ if(!cl||kind==='bark'||kind==='bark2'||!canPlayKind(s,u,kind)){p.hand=p.hand.filter(x=>x!==c);if(c.k==='angel'){if(s.mat)s.mat.god=true}else if(c.k!=='bark')s.discard.push(strip(c));else p.front=[...(p.front||[]),'bark'];if(!cl||kind!=='bark')log(s,'It does nothing');checkArmor(s,u,now);return}
+ let target=null;if(needsTarget(kind)){const opts=s.order.filter(t=>validTarget(s,u,kind,t));if(!opts.length){p.hand=p.hand.filter(x=>x!==c);s.discard.push(strip(c));log(s,'No valid target; it does nothing');return}target=opts[rnd(opts.length)]}
+ play(s,u,{ids:[c.i],target,named:kind==='triple'?'defuse':null,as:c.k==='angel'?kind:null},now);
+}
+function nope(s,u,now){
+ const p=s.players[u];if(!s.pending||!p||!p.alive)return;
+ const i=p.hand.findIndex(c=>c.k==='nope');if(i<0)return;
+ s.discard.push(strip(p.hand.splice(i,1)[0]));s.pending.nopes++;s.pending.until=now+NOPE_MS;
+ log(s,p.name+': NOPE!'+(s.pending.nopes%2?'':' (Yup)'));
+}
+function effect(s,pd,now){
+ const by=pd.by,P=s.players[by],T=pd.target?s.players[pd.target]:null;
+ if(!P.alive)return;
+ if(T&&pd.kind!=='feed'&&!T.alive)return;
+ switch(pd.kind){
+  case 'skip':endTurn(s);break;
+  case 'reverse':s.dir*=-1;log(s,'Direction reversed');endTurn(s);break;
+  case 'superskip':s.turns=1;endTurn(s);break;
+  case 'attack':passAttack(s,nextIdx(s,s.cur),2);break;
+  case 'target':passAttack(s,s.order.indexOf(pd.target),2);break;
+  case 'attackdead':{const d=deadList(s).length;passAttack(s,nextIdx(s,s.cur),3*Math.max(1,d));break}
+  case 'personal':s.turns+=2;log(s,P.name+' must take '+s.turns+' turns');break;
+  case 'future':priv(s,by,'Top 3 cards (1 = top)',s.deck.slice(0,3));break;
+  case 'future5':priv(s,by,'Top 5 cards (1 = top)',s.deck.slice(0,5));break;
+  case 'reveal3':log(s,'Top 3 cards revealed: '+(s.deck.slice(0,3).map((c,i)=>(i+1)+'. '+kn(c.k)).join(', ')||'empty'));for(const u of s.order)priv(s,u,'Revealed top 3 (1 = top)',s.deck.slice(0,3));break;
+  case 'shuffle':case 'shufflenow':shuf(s.deck);log(s,'Deck shuffled');break;
+  case 'favor':{const F=s.players[pd.target];if(F.tower&&F.stash.length){takeRandom(s,pd.target,by,now);break}if(F.hand.length)pushWait(s,{t:'give',who:pd.target,to:by},now);break}
+  case 'bottom':draw(s,by,s.deck.length-1,now);break;
+  case 'alter':case 'alternow':if(s.deck.length)pushWait(s,{t:'arrange',who:by,n:Math.min(3,s.deck.length)},now);break;
+  case 'alter5':if(s.deck.length)pushWait(s,{t:'arrange',who:by,n:Math.min(5,s.deck.length)},now);break;
+  case 'share':if(s.deck.length)pushWait(s,{t:'arrange',who:by,n:Math.min(3,s.deck.length),share:true},now);break;
+  case 'swap':if(s.deck.length>1){const L=s.deck.length-1;[s.deck[0],s.deck[L]]=[s.deck[L],s.deck[0]]}log(s,'Top and bottom cards swapped');break;
+  case 'bombrain':{const b=s.deck.filter(c=>isBomb(c.k)),r=shuf(s.deck.filter(c=>!isBomb(c.k)));s.deck=[...shuf(b),...r];log(s,'All Bombs are now on top of the deck!');endTurn(s);break}
+  case 'bury':if(s.deck.length)pushWait(s,{t:'bury',who:by,card:s.deck.shift()},now);else endTurn(s);break;
+  case 'curse':T.blind=true;shuf(T.hand);log(s,T.name+' is Blind until they draw!');break;
+  case 'mark':{const ok=T.hand.filter(c=>!c.m);if(!ok.length){log(s,'Nothing to mark');break}const c=ok[rnd(ok.length)];c.m=true;log(s,T.name+"'s "+kn(c.k)+' is now marked face out');break}
+  case 'garbage':{const need=aliveList(s).filter(u=>s.players[u].hand.length);if(need.length)pushWait(s,{t:'garbage',who:null,need},now);break}
+  case 'tower':P.tower=true;P.stash=s.stash;s.stash=[];log(s,P.name+' wears the Tower of Power ('+P.stash.length+' cards in the crown)');break;
+  case 'potluck':{const ord=[];let i=s.order.indexOf(by);for(let k=0;k<s.order.length;k++){const u=s.order[((i+s.dir*k)%s.order.length+s.order.length)%s.order.length];if(s.players[u].alive&&s.players[u].hand.length)ord.push(u)}
+   if(ord.length)pushWait(s,{t:'potluck',who:ord[0],rest:ord.slice(1)},now);break}
+  case 'itt':T.itt=by;log(s,"I'll Take That is placed in front of "+T.name);break;
+  case 'feed':{const need=aliveList(s).filter(u=>u!==by&&s.players[u].hand.length);if(need.length)pushWait(s,{t:'feed',who:null,need,to:pd.target},now);break}
+  case 'robber':{const need=deadList(s).filter(u=>s.players[u].hand.length);if(need.length)pushWait(s,{t:'rob',who:null,need},now);else log(s,'No dead player holds cards');break}
+  case 'heck':if(s.deck.length){const c=s.deck.pop();priv(s,by,'Bottom card',[c]);pushWait(s,{t:'heck',who:by,card:c},now)}else endTurn(s);break;
+  case 'dig':if(s.deck.length){priv(s,by,'Top card',[s.deck[0]]);pushWait(s,{t:'dig',who:by},now)}else endTurn(s);break;
+  case 'armageddon':if(!(s.mat&&s.mat.god&&s.mat.devil))break;s.mat.god=false;s.mat.devil=false;log(s,'ARMAGEDDON! '+P.name+' takes Angel and Demon');pushWait(s,{t:'arma1',who:by,target:pd.target},now);break;
+  case 'steal':case 'pair':takeRandom(s,pd.target,by,now);break;
+  case 'wreck':{const ok=T.hand.filter(c=>!isBomb(c.k));if(!ok.length){log(s,'No card to discard');break}const c=ok[rnd(ok.length)];T.hand=T.hand.filter(x=>x!==c);s.discard.push(strip(c));log(s,T.name+' lost '+kn(c.k));checkArmor(s,pd.target,now);break}
+  case 'peek':priv(s,by,T.name+"'s hand",T.hand);break;
+  case 'triple':{if(T.tower&&T.stash.length){takeRandom(s,pd.target,by,now);break}
+   const i=T.hand.findIndex(c=>c.k===pd.named);if(i<0){log(s,T.name+' has no '+kn(pd.named));break}
+   const c=T.hand.splice(i,1)[0];log(s,P.name+' took '+kn(c.k)+' from '+T.name);if(c.k==='boobytrap'){booby(s,by,c,now);checkArmor(s,pd.target,now);break}receive(s,by,c,now);checkArmor(s,pd.target,now);break}
+  case 'five':if(s.discard.length)pushWait(s,{t:'pick',who:by},now);break;
+ }
+}
+function useDefuse(s,giver,now){
+ const w=s.waits[0];const G=s.players[giver];const i=G.hand.findIndex(c=>c.k==='defuse');if(i<0)return false;
+ s.discard.push(strip(G.hand.splice(i,1)[0]));
+ log(s,giver===w.who?nm(s,w.who)+' defused it':G.name+' saved teammate '+nm(s,w.who)+' with a Defuse!');
+ if(!w.card){finishWait(s,now);if(w.end)endTurn(s);return true}
+ s.waits[0]={t:'place',who:w.who,card:w.card,end:w.end,until:now+WAIT_MS};return true;
+}
+function placeCard(s,w,pos,now){
+ pos=Math.max(0,Math.min(s.deck.length,pos|0));s.deck.splice(pos,0,w.card);
+ if(w.tb)log(s,'Time Bomb is face up at position '+(pos+1)+' from the top');
+ else if(w.t==='place')log(s,nm(s,w.who)+' secretly put the Bomb back');else log(s,nm(s,w.who)+' buried a card');
+ for(const x of w.watch||[])priv(s,x,'Clairvoyance: a Bomb was hidden at position '+(pos+1)+' from the top',[w.card]);
+ finishWait(s,now);
+ if(w.second){s.waits.unshift({t:'place',who:w.who,card:w.second,end:w.end,rev:true,watch:w.watch,until:now+WAIT_MS});return}
+ if(w.end||w.t==='bury')endTurn(s);
+}
+function respond(s,u,a,now){
+ const w=s.waits[0];if(!w||s.phase!=='play')return;const p=s.players[u];if(!p)return;
+ if(w.t==='bomb'){
+  if(a.t==='defuse'&&u===w.who)useDefuse(s,u,now);
+  else if(a.t==='givedef'&&u!==w.who&&p.alive&&p.team===s.players[w.who].team)useDefuse(s,u,now);
+  else if(a.t==='hold'&&!w.booby&&w.card&&w.card.k==='bomb'&&u===w.who&&p.hand.some(c=>c.k==='armor')&&!p.hand.some(c=>c.k==='bomb')){p.hand.push(w.card);log(s,p.name+' keeps the Bomb in hand thanks to Armor');finishWait(s,now);if(w.end)endTurn(s)}
+  else if(a.t==='zombie'&&u===w.who&&w.card&&w.card.k==='bomb'){
+   const i=p.hand.findIndex(c=>c.k==='revive');if(i<0)return;const dead=deadList(s);
+   let t=null;if(dead.length){if(!dead.includes(a.target))return;t=a.target}
+   s.discard.push(strip(p.hand.splice(i,1)[0]));log(s,p.name+' plays Revive instead of exploding'+(t?' and brings back '+nm(s,t)+'!':''));
+   let second=null;if(t){const T=s.players[t];T.alive=true;T.blind=false;second={i:s.nid++,k:'bomb'};checkWin(s)}
+   s.waits[0]={t:'place',who:u,card:w.card,second,end:w.end,rev:true,watch:[],until:now+WAIT_MS};
+  }
+  return;
+ }
+ if(a.t==='clair'){if(w.t!=='place'||!w.rev||u===w.who||!p.alive)return;const i=p.hand.findIndex(c=>c.k==='clair');if(i<0)return;s.discard.push(strip(p.hand.splice(i,1)[0]));w.watch=[...(w.watch||[]),u];log(s,p.name+' plays Clairvoyance and watches closely');return}
+ if(a.t!=='resp')return;
+ if(w.t==='garbage'||w.t==='feed'||w.t==='rob'){
+  if(!w.need.includes(u))return;const i=p.hand.findIndex(c=>c.i===a.id);if(i<0)return;const c=strip(p.hand.splice(i,1)[0]);
+  if(w.t==='feed'){s.players[w.to].hand.push(c);log(s,p.name+' feeds '+nm(s,w.to)+' a card')}else s.deck.push(c);
+  w.need=w.need.filter(x=>x!==u);checkArmor(s,u,now);
+  if(!w.need.length){if(w.t!=='feed'){shuf(s.deck);log(s,w.t==='rob'?'The graves were robbed; deck shuffled':'Garbage collected, deck shuffled')}finishWait(s,now)}
+  return;
+ }
+ if(u!==w.who)return;
+ switch(w.t){
+  case 'place':case 'bury':placeCard(s,w,a.pos,now);break;
+  case 'give':{const i=p.hand.findIndex(c=>c.i===a.id);if(i<0)return;const c=strip(p.hand.splice(i,1)[0]);finishWait(s,now);log(s,p.name+' gave a card to '+nm(s,w.to));priv(s,w.to,'You received',[c]);receive(s,w.to,c,now);checkArmor(s,u,now);break}
+  case 'potluck':{const i=p.hand.findIndex(c=>c.i===a.id);if(i<0)return;const c=strip(p.hand.splice(i,1)[0]);s.deck.unshift(c);log(s,p.name+' puts a card on top (Potluck)');checkArmor(s,u,now);
+   const rest=w.rest.filter(x=>s.players[x].alive&&s.players[x].hand.length);finishWait(s,now);if(rest.length){s.waits.unshift({t:'potluck',who:rest[0],rest:rest.slice(1),until:now+WAIT_MS})}break}
+  case 'arrange':{const o=a.order;const n=w.n;if(!Array.isArray(o)||o.length!==n||new Set(o).size!==n||o.some(x=>!(x>=0&&x<n)))return;
+   const top=s.deck.slice(0,n);s.deck.splice(0,n,...o.map(x=>top[x]));finishWait(s,now);
+   if(w.share){const nx=s.order[nextIdx(s,s.cur)];priv(s,nx,'Top cards shared by '+nm(s,u),s.deck.slice(0,n));log(s,p.name+' shared the future with '+nm(s,nx))}else log(s,p.name+' altered the future');break}
+  case 'dig':finishWait(s,now);if(a.choice==='next'&&s.deck.length>1){const first=s.deck.shift();const c=s.deck.shift();s.deck.unshift(first);log(s,p.name+' digs deeper');takeDrawn(s,u,c,now,true)}else draw(s,u,0,now);break;
+  case 'heck':finishWait(s,now);if(a.choice==='top'){s.deck.unshift(w.card);log(s,p.name+' put the bottom card on top');endTurn(s)}else{log(s,p.name+' keeps the bottom card');takeDrawn(s,u,w.card,now,true)}break;
+  case 'pick':{const i=s.discard.findIndex(c=>c.i===a.id);if(i<0)return;const c=s.discard.splice(i,1)[0];finishWait(s,now);log(s,p.name+' took '+kn(c.k)+' from the discard pile');receive(s,u,c,now);break}
+  case 'arma1':{if(a.give!=='angel'&&a.give!=='demon')return;finishWait(s,now);s.waits.unshift({t:'arma2',who:w.target,by:u,gave:a.give,until:now+WAIT_MS});log(s,p.name+' places a hidden card in front of '+nm(s,w.target));break}
+  case 'arma2':{const tGets=a.choice==='swap'?(w.gave==='angel'?'demon':'angel'):w.gave;const bGets=tGets==='angel'?'demon':'angel';
+   finishWait(s,now);log(s,p.name+(a.choice==='swap'?' swaps!':' keeps the card.')+' '+p.name+' gets '+kn(tGets)+', '+nm(s,w.by)+' gets '+kn(bGets));
+   const godU=tGets==='angel'?u:w.by,devU=tGets==='demon'?u:w.by;
+   s.players[godU].hand.push({i:s.nid++,k:'angel'});s.mat.devil=true;
+   if(s.order[s.cur]===w.by)endTurn(s);
+   startBomb(s,devU,null,false,now,{demon:true});break}
+ }
+}
+function autoWait(s,now){
+ const w=s.waits[0];const p=w.who?s.players[w.who]:null;
+ switch(w.t){
+  case 'bomb':if(p.hand.some(c=>c.k==='defuse'))useDefuse(s,w.who,now);else{finishWait(s,now);eliminate(s,w.who)}break;
+  case 'place':case 'bury':placeCard(s,w,rnd(s.deck.length+1),now);break;
+  case 'give':case 'potluck':if(p.hand.length)respond(s,w.who,{t:'resp',id:p.hand[rnd(p.hand.length)].i},now);else{const rest=w.rest||[];finishWait(s,now);if(w.t==='potluck'&&rest.length)s.waits.unshift({t:'potluck',who:rest[0],rest:rest.slice(1),until:now+WAIT_MS})}break;
+  case 'arrange':respond(s,w.who,{t:'resp',order:[...Array(w.n).keys()]},now);break;
+  case 'dig':respond(s,w.who,{t:'resp',choice:'keep'},now);break;
+  case 'heck':respond(s,w.who,{t:'resp',choice:'top'},now);break;
+  case 'pick':respond(s,w.who,{t:'resp',id:s.discard[rnd(s.discard.length)].i},now);break;
+  case 'arma1':respond(s,w.who,{t:'resp',give:Math.random()<.5?'angel':'demon'},now);break;
+  case 'arma2':respond(s,w.who,{t:'resp',choice:'keep'},now);break;
+  case 'garbage':case 'feed':case 'rob':for(const u of [...w.need]){const h=s.players[u].hand;if(h.length)respond(s,u,{t:'resp',id:h[rnd(h.length)].i},now);else w.need=w.need.filter(x=>x!==u)}
+   if(s.waits[0]===w){if(w.t!=='feed')shuf(s.deck);finishWait(s,now)}break;
+ }
+}
+function tick(s,now){
+ let ch=false;
+ for(let g=0;g<20&&s.phase==='play';g++){
+  const w=s.waits[0];
+  if(w&&w.who&&!s.players[w.who].alive&&w.t!=='rob'){finishWait(s,now);ch=true;continue}
+  if(w&&now>=w.until){autoWait(s,now);ch=true;continue}
+  if(!w&&s.pending&&now>=s.pending.until){const pd=s.pending;s.pending=null;
+   if(pd.nopes%2)log(s,pd.label+' was Noped');else effect(s,pd,now);ch=true;continue}
+  break;
+ }
+ return ch;
+}
+function apply(s,u,a,now){
+ const p=s.players[u];
+ switch(a.t){
+  case 'join':if(s.phase!=='lobby'){if(p)p.name=clean(a.name);return}
+   if(!p){s.players[u]={name:clean(a.name),team:smallestTeam(s),alive:true,hand:[],j:s.nid++};log(s,clean(a.name)+' joined')}else p.name=clean(a.name);return;
+  case 'team':if(s.phase==='lobby'&&p&&a.team>=0&&a.team<s.settings.teams)p.team=a.team|0;return;
+  case 'kick':if(u===s.host&&s.phase==='lobby'&&a.who!==s.host)delete s.players[a.who];return;
+  case 'settings':if(u!==s.host||s.phase!=='lobby')return;
+   s.settings.teams=Math.max(2,Math.min(5,a.teams|0||2));for(const k in SETS)if(k!=='base')s.settings.exp[k]=a.exp&&a.exp[k]?1:0;s.settings.short=a.short?1:0;
+   for(const q of Object.values(s.players))if(q.team>=s.settings.teams)q.team=q.team%s.settings.teams;return;
+  case 'start':if(u===s.host&&s.phase==='lobby')start(s);return;
+  case 'restart':if(u===s.host&&s.phase==='over'){s.phase='lobby';s.order=[];s.deck=[];s.discard=[];s.waits=[];s.pending=null;s.priv={};for(const q of Object.values(s.players)){q.hand=[];q.alive=true}}return;
+  case 'play':play(s,u,a,now);return;
+  case 'blindplay':blindPlay(s,u,now);return;
+  case 'nope':nope(s,u,now);return;
+  case 'rage':if(p&&s.phase==='play'&&!s.pending&&!s.waits.length&&s.order[s.cur]===u&&s.rage===u&&validTarget(s,u,'steal',a.target)){log(s,p.name+' unleashes RAGE on '+nm(s,a.target)+' (cannot be Noped)');s.rage=a.target;takeRandom(s,a.target,u,now)}return;
+  case 'draw':if(s.phase==='play'&&!s.pending&&!s.waits.length&&s.order[s.cur]===u)draw(s,u,0,now);return;
+  default:respond(s,u,a,now);
+ }
+}
+
+const IC=(()=>{const S='stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"',F='fill="#fff"';
+const bomb=(x=32,y=36,r=15)=>`<circle cx="${x}" cy="${y}" r="${r}" ${F}/><circle cx="${x-r*.38}" cy="${y-r*.38}" r="${r*.22}" fill="currentColor" opacity=".35"/><path d="M${x+r*.6} ${y-r*.8}l${r*.35} -${r*.35}" ${S}/><path d="M${x+r*.95} ${y-r*1.15}q${r*.4} -${r*.6} ${r*.9} -${r*.3}" ${S} stroke-width="3"/><circle cx="${x+r*1.85}" cy="${y-r*1.5}" r="3.2" fill="#ffd23f"/>`;
+return{
+bomb:bomb(30,38,17),
+defuse:`<circle cx="20" cy="46" r="7" ${S}/><circle cx="40" cy="48" r="7" ${S}/><path d="M24 40 L46 12 M36 42 L20 14" ${S}/><path d="M50 16q6 6 0 12" ${S} stroke-width="3"/>`,
+attack:`<path d="M36 6 L16 36 H30 L26 58 L48 26 H34 Z" ${F}/>`,
+skip:`<path d="M14 16 L30 32 L14 48 M32 16 L48 32 L32 48" ${S} stroke-width="6"/>`,
+future:`<path d="M6 32 Q32 8 58 32 Q32 56 6 32Z" ${S}/><circle cx="32" cy="32" r="8" ${F}/>`,
+shuffle:`<path d="M8 20 H20 L42 44 H54 M8 44 H20 L26 37 M36 27 L42 20 H54" ${S}/><path d="M48 14 L55 20 L48 26 M48 38 L55 44 L48 50" ${S}/>`,
+nope:`<circle cx="32" cy="32" r="22" ${S} stroke-width="6"/><path d="M17 47 L47 17" ${S} stroke-width="6"/>`,
+favor:`<rect x="12" y="26" width="40" height="28" rx="3" ${S}/><path d="M8 18 H56 V26 H8Z M32 18 V54" ${S}/><path d="M32 18 Q20 4 18 14 Q20 20 32 18 Q44 4 46 14 Q44 20 32 18" ${S} stroke-width="3.5"/>`,
+camel:`<path d="M8 44 Q10 30 20 30 Q24 18 30 30 Q36 16 42 30 L48 24 Q54 22 56 28 L52 32 Q48 44 44 44 M14 44 V56 M26 44 V56 M38 44 V56 M46 44 V56" ${S}/>`,
+marmot:`<ellipse cx="32" cy="38" rx="15" ry="18" ${S}/><circle cx="32" cy="20" r="10" ${F}/><circle cx="24" cy="12" r="3.5" ${F}/><circle cx="40" cy="12" r="3.5" ${F}/><path d="M26 40 Q32 46 38 40" ${S} stroke-width="3"/>`,
+wolf:`<path d="M14 10 L22 26 H42 L50 10 L54 30 Q50 48 32 56 Q14 48 10 30 Z" ${S}/><circle cx="24" cy="34" r="3" ${F}/><circle cx="40" cy="34" r="3" ${F}/><path d="M28 44 H36 L32 48Z" ${F}/>`,
+goat:`<path d="M20 22 Q6 18 10 6 M44 22 Q58 18 54 6" ${S}/><path d="M20 22 H44 Q46 40 36 52 H28 Q18 40 20 22Z" ${S}/><path d="M28 52 Q32 62 36 52" ${S} stroke-width="3"/><circle cx="27" cy="32" r="2.5" ${F}/><circle cx="37" cy="32" r="2.5" ${F}/>`,
+eagle:`<path d="M4 22 Q18 18 26 30 Q32 20 38 30 Q46 18 60 22 Q50 30 42 34 L36 44 H28 L22 34 Q14 30 4 22Z" ${F}/><path d="M28 44 L26 54 M36 44 L38 54" ${S} stroke-width="3"/>`,
+timebomb:bomb(30,38,17)+`<circle cx="30" cy="38" r="9" fill="currentColor"/><path d="M30 32 V38 L34 41" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/>`,
+reverse:`<path d="M44 52 V24 Q44 12 32 12 Q20 12 20 24 V44" ${S} stroke-width="5.5"/><path d="M12 36 L20 46 L28 36" ${S} stroke-width="5.5"/>`,
+bottom:`<rect x="14" y="8" width="36" height="10" rx="2" ${S} stroke-width="3"/><rect x="14" y="22" width="36" height="10" rx="2" ${S} stroke-width="3"/><rect x="14" y="44" width="36" height="12" rx="2" ${F}/><path d="M56 12 V48 M50 42 L56 50 L62 42" ${S} stroke-width="3.5"/>`,
+target:`<circle cx="32" cy="32" r="20" ${S}/><circle cx="32" cy="32" r="10" ${S}/><circle cx="32" cy="32" r="3.5" ${F}/><path d="M32 4 V14 M32 50 V60 M4 32 H14 M50 32 H60" ${S}/>`,
+wild:`<path d="M32 6 L39 24 L58 25 L43 37 L48 56 L32 45 L16 56 L21 37 L6 25 L25 24Z" ${F}/>`,
+alter:`<path d="M8 30 Q32 8 56 30 Q32 52 8 30Z" ${S}/><circle cx="32" cy="30" r="7" ${F}/><path d="M18 56 H46 M40 50 L46 56 L40 62" ${S} stroke-width="3.5"/>`,
+armor:`<path d="M32 6 L54 14 V30 Q54 48 32 58 Q10 48 10 30 V14Z" ${S} stroke-width="5"/><path d="M32 14 V50 M18 26 H46" ${S} stroke-width="3"/>`,
+superskip:`<path d="M6 16 L20 32 L6 48 M22 16 L36 32 L22 48 M38 16 L52 32 L38 48" ${S} stroke-width="5.5"/><path d="M58 14 V50" ${S} stroke-width="5.5"/>`,
+future5:`<path d="M6 26 Q32 4 58 26 Q32 48 6 26Z" ${S}/><circle cx="32" cy="26" r="7" ${F}/><text x="32" y="61" text-anchor="middle" font-family="Russo One,sans-serif" font-size="17" fill="#fff">×5</text>`,
+swap:`<path d="M20 52 V12 M10 22 L20 12 L30 22 M44 12 V52 M34 42 L44 52 L54 42" ${S} stroke-width="5"/>`,
+bombrain:bomb(18,22,9)+bomb(40,30,9)+bomb(22,50,9),
+bury:`<path d="M40 8 L52 20 M46 14 L24 36" ${S} stroke-width="5"/><path d="M24 36 L14 46 Q10 54 18 54 L28 44Z" ${F}/><path d="M6 58 H58" ${S}/>`,
+bark:`<circle cx="22" cy="32" r="13" ${F}/><circle cx="42" cy="32" r="13" ${S}/><path d="M22 12 V4 M42 12 V4" ${S} stroke-width="3"/>`,
+personal:`<circle cx="32" cy="32" r="24" ${S} stroke-width="3.5"/><path d="M36 10 L20 36 H31 L28 54 L45 28 H34Z" ${F}/>`,
+garbage:`<path d="M14 18 H50 M26 18 V10 H38 V18 M18 18 L22 56 H42 L46 18" ${S}/><path d="M28 28 V46 M36 28 V46" ${S} stroke-width="3"/>`,
+share:`<path d="M4 28 Q24 8 44 28 Q24 48 4 28Z" ${S}/><circle cx="24" cy="28" r="6" ${F}/><path d="M40 50 H58 M52 44 L58 50 L52 56" ${S}/>`,
+revive:`<path d="M32 54 Q6 36 10 20 Q16 6 32 18 Q48 6 54 20 Q58 36 32 54Z" ${F}/><path d="M32 24 V42 M23 33 H41" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>`,
+clone:`<rect x="8" y="8" width="30" height="36" rx="4" ${S}/><rect x="26" y="20" width="30" height="36" rx="4" ${F}/>`,
+dig:`<path d="M10 40 H54" ${S}/><path d="M14 48 H50 M20 56 H44" ${S} stroke-width="3" opacity=".7"/><path d="M32 4 V30 M24 22 L32 30 L40 22" ${S} stroke-width="5"/>`,
+steal:`<path d="M16 8 V30 Q16 50 32 50 Q48 50 48 30 V8 H38 V30 Q38 40 32 40 Q26 40 26 30 V8Z" ${F}/><path d="M16 14 H26 M38 14 H48" stroke="currentColor" stroke-width="4"/><path d="M12 58 L20 52 M52 58 L44 52 M32 60 V54" ${S} stroke-width="3"/>`,
+wreck:`<rect x="10" y="10" width="22" height="14" rx="2" ${F} transform="rotate(-30 21 17)"/><path d="M26 24 L48 56" ${S} stroke-width="6"/><path d="M40 10 L46 4 M48 18 L56 14 M36 4 L36 0" ${S} stroke-width="3"/>`,
+peek:`<circle cx="20" cy="34" r="12" ${S}/><circle cx="44" cy="34" r="12" ${S}/><path d="M32 30 V26 M12 22 L16 10 H24 M52 22 L48 10 H40" ${S}/><circle cx="20" cy="34" r="4" ${F}/><circle cx="44" cy="34" r="4" ${F}/>`,
+boobytrap:`<rect x="10" y="26" width="44" height="30" rx="3" ${F}/><path d="M32 26 V56 M10 38 H54" stroke="currentColor" stroke-width="4"/><path d="M32 26 Q22 14 18 20 Q18 26 32 26 Q42 14 46 20 Q46 26 32 26" ${S} stroke-width="3.5"/><path d="M46 20 Q54 10 58 6" ${S} stroke-width="3"/><circle cx="58" cy="5" r="3.5" fill="#ffd23f"/>`,
+alter5:`<path d="M6 26 Q32 4 58 26 Q32 48 6 26Z" ${S}/><circle cx="32" cy="26" r="7" ${F}/><path d="M14 56 H50 M44 50 L50 56 L44 62" ${S} stroke-width="3.5"/><text x="10" y="48" font-family="Russo One,sans-serif" font-size="12" fill="#fff">5</text>`,
+curse:`<path d="M6 32 Q32 12 58 32" ${S}/><path d="M6 32 Q32 52 58 32" ${S} stroke-dasharray="4 6"/><path d="M14 14 L50 50" ${S} stroke-width="6"/><path d="M40 8 l4 6 M24 6 l2 7 M52 18 l-6 3" ${S} stroke-width="3"/>`,
+mark:`<path d="M18 8 H46 V58 L32 46 L18 58Z" ${F}/><circle cx="32" cy="24" r="6" fill="currentColor"/>`,
+tower:`<path d="M10 46 L14 18 L24 32 L32 12 L40 32 L50 18 L54 46Z" ${F}/><rect x="10" y="48" width="44" height="8" rx="2" ${F}/><circle cx="32" cy="38" r="4" fill="currentColor"/>`,
+potluck:`<path d="M8 30 H56 Q56 54 32 54 Q8 54 8 30Z" ${F}/><path d="M4 30 H60" ${S}/><path d="M22 22 Q18 14 24 8 M32 22 Q28 14 34 8 M42 22 Q38 14 44 8" ${S} stroke-width="3"/>`,
+itt:`<path d="M10 34 Q10 22 22 22 H40 L34 14 M40 22 L34 30" ${S}/><path d="M16 40 Q16 54 30 54 Q44 54 44 40 V30" ${S} stroke-width="4"/><path d="M48 34 V50 M42 44 L48 50 L54 44" ${S} stroke-width="3.5"/>`,
+alternow:`<path d="M6 26 Q32 4 58 26 Q32 48 6 26Z" ${S}/><circle cx="32" cy="26" r="7" ${F}/><path d="M36 40 L26 56 H34 L30 64 L44 48 H36 L40 40Z" ${F}/>`,
+attackdead:`<path d="M32 6 Q14 6 14 26 Q14 36 20 40 V50 H44 V40 Q50 36 50 26 Q50 6 32 6Z" ${F}/><circle cx="25" cy="26" r="5" fill="currentColor"/><circle cx="39" cy="26" r="5" fill="currentColor"/><path d="M27 50 V58 M32 50 V58 M37 50 V58" ${S} stroke-width="3"/><path d="M50 8 L42 22 H50 L46 32 L58 16 H50Z" ${F}/>`,
+feed:`<path d="M10 52 H54" ${S}/><path d="M18 52 V30 Q18 18 32 18 Q46 18 46 30 V52" ${S}/><path d="M32 26 V44 M24 35 H40" ${S} stroke-width="3.5"/><path d="M50 8 Q58 14 52 20 M44 6 Q50 12 46 18" ${S} stroke-width="3"/>`,
+robber:`<path d="M10 52 H54" ${S}/><path d="M20 52 V30 Q20 20 32 20 Q44 20 44 30 V52" ${S}/><path d="M38 10 L52 40" ${S} stroke-width="5"/><path d="M48 34 L58 44 Q60 50 54 50 L46 42Z" ${F}/>`,
+clair:`<circle cx="32" cy="30" r="18" ${S}/><path d="M22 30 Q32 20 42 30 Q32 40 22 30Z" ${F}/><circle cx="32" cy="30" r="3.5" fill="currentColor"/><path d="M18 50 H46 L42 58 H22Z" ${F}/>`,
+heck:`<path d="M14 8 H50 M14 16 H50 M14 24 H50" ${S} stroke-width="3" opacity=".7"/><rect x="14" y="44" width="36" height="12" rx="2" ${F}/><path d="M58 50 V12 M52 18 L58 10 L64 18" ${S} stroke-width="3.5"/><path d="M26 40 L32 30 L38 40" ${S} stroke-width="3"/>`,
+shufflenow:`<path d="M6 20 H18 L38 44 H50 M6 44 H18 L24 37 M32 27 L38 20 H50" ${S}/><path d="M44 14 L51 20 L44 26 M44 38 L51 44 L44 50" ${S}/><path d="M56 4 L50 16 H56 L52 26 L62 12 H56Z" ${F}/>`,
+armageddon:`<circle cx="32" cy="34" r="20" ${S}/><path d="M32 14 V54" ${S} stroke-width="3"/><path d="M32 16 A18 18 0 0 0 32 52Z" ${F}/><circle cx="32" cy="25" r="4" fill="currentColor"/><circle cx="32" cy="43" r="4" ${F}/><path d="M22 6 L32 12 L42 6" ${S} stroke-width="3"/>`,
+angel:`<ellipse cx="32" cy="10" rx="14" ry="4" ${S} stroke-width="3.5"/><path d="M32 18 Q22 18 22 30 Q22 40 32 42 Q42 40 42 30 Q42 18 32 18Z" ${F}/><path d="M22 34 Q6 30 4 46 Q14 42 22 44 M42 34 Q58 30 60 46 Q50 42 42 44" ${F}/><path d="M26 42 L22 58 H42 L38 42" ${F}/>`,
+demon:`<path d="M18 22 Q10 12 14 4 Q20 14 26 16 M46 22 Q54 12 50 4 Q44 14 38 16" ${F}/><path d="M32 14 Q16 14 16 32 Q16 50 32 52 Q48 50 48 32 Q48 14 32 14Z" ${F}/><path d="M22 30 L28 34 M42 30 L36 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M24 42 Q32 48 40 42" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M48 46 Q58 50 56 60 L52 54" ${S} stroke-width="3"/>`,
+back:`<circle cx="32" cy="32" r="24" ${S} stroke-width="3" stroke-dasharray="4 5"/><text x="32" y="43" text-anchor="middle" font-family="Russo One,sans-serif" font-size="32" fill="#fff">?</text>`,
+reveal3:`<path d="M32 6 Q48 6 48 24 Q48 34 40 40 V48 H24 V40 Q16 34 16 24 Q16 6 32 6Z" ${S}/><path d="M24 54 H40 M28 60 H36" ${S}/><path d="M4 22 H10 M54 22 H60 M10 6 L14 10 M54 6 L50 10" ${S} stroke-width="3"/>`
+}})();
+
+</script>
+<script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>const BLAST_WS=true;</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=$('#app');
+let db=null,me=null,code=null,S=null,H=null,hosting=false,local=false,viewer=null,unDoc=null,unActs=null;
+let mySeq=0,myActs=[],sel=new Set(),pick=null,arr=null,cover=null,writing=false,dirty=false,aWriting=false,aDirty=false,notice='';
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+$('#nm').value=ls.get('tes_name')||'';
+const WS=typeof BLAST_WS!=='undefined';const ART_URL='https://claude.ai/artifact/WYcdhcegDcF4Co3TLyjbQp';let ws=null,wsQ=[],lanBase=null;
+const hashCode=((()=>{try{return new URLSearchParams(location.search).get('room')}catch(e){return null}})()||(location.hash||'').replace('#','')).toUpperCase();if(/^[A-Z]{4}$/.test(hashCode))$('#cd').value=hashCode;
+const myName=()=>{const v=$('#nm').value.trim();ls.set('tes_name',v);return v||'Player'};
+const actor=()=>local?viewer:me;
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- сүлжээ ---------- */
+async function writeState(){
+ if(local||!db)return;if(writing){dirty=true;return}writing=true;
+ try{do{dirty=false;await db.doc('games/'+code).set(clone(H))}while(dirty)}catch(e){notice='Could not save: '+(e&&e.code||'');render()}
+ writing=false;
+}
+async function writeActs(){
+ if(aWriting){aDirty=true;return}aWriting=true;
+ try{do{aDirty=false;await db.doc('games/'+code+'/acts/'+me).set({acts:myActs.slice(-25)})}while(aDirty)}catch(e){notice=e&&e.code==='invalid_argument'?'You cannot write to this page. Ask the owner for Contributor access.':'Could not send';render()}
+ aWriting=false;
+}
+function commit(){H.rev=(H.rev||0)+1;S=H;render();writeState()}
+function send(a){
+ if(WS){wsSend({t:'act',a});return}
+ if(hosting){apply(H,local&&['settings','start','restart'].includes(a.t)?H.host:actor(),a,Date.now());tick(H,Date.now());commit();return}
+ if(!db||!code)return;mySeq=Math.max(mySeq,(S&&S.lastSeq&&S.lastSeq[me])||0)+1;myActs.push({s:mySeq,a});writeActs();render();
+}
+function becomeHost(d){
+ H=clone(d);hosting=true;
+ if(!local&&!unActs)unActs=db.collection('games/'+code+'/acts').onSnapshot(qs=>{
+  if(!hosting)return;let ch=false;const now=Date.now();
+  for(const doc of qs.docs){const u=doc.id;const list=((doc.data()||{}).acts||[]).slice().sort((x,y)=>x.s-y.s);
+   for(const e of list){if(!e||typeof e.s!=='number'||!e.a)continue;if(e.s>(H.lastSeq[u]||0)){try{apply(H,u,e.a,now)}catch(err){}H.lastSeq[u]=e.s;ch=true}}}
+  if(ch){tick(H,now);commit()}
+ },()=>{});
+}
+setInterval(()=>{if(hosting&&H&&tick(H,Date.now()))commit();timers()},300);
+function openGame(c){
+ if(WS){code=c;notice='';wsSend({t:'join',room:c,name:myName()});return}
+ code=c;try{location.hash=c}catch(e){}
+ if(unDoc)unDoc();let first=true;const tm=setTimeout(()=>{if(!S){notice='Cannot load the game. Check the code.';render()}},10000);
+ unDoc=db.doc('games/'+c).onSnapshot(async snap=>{
+  if(!snap.exists){if(!snap.metadata.fromCache){clearTimeout(tm);if(!hosting){notice='No game found with code "'+c+'".';S=null;render()}}return}
+  clearTimeout(tm);const d=snap.data();
+  if(hosting){if(d.host!==me){hosting=false;if(unActs){unActs();unActs=null}S=d;render()}return}
+  S=d;
+  if(first&&!snap.metadata.fromCache){first=false;
+   try{const a=await db.doc('games/'+c+'/acts/'+me).get();if(a.exists){myActs=(a.data().acts||[]).slice();mySeq=Math.max(0,...myActs.map(x=>x.s))}}catch(e){}
+   if(d.host===me){becomeHost(d);render();return}
+   if(!d.players[me]&&d.phase==='lobby')send({t:'join',name:myName()});
+  }
+  render();
+ },e=>{notice='Connection lost. Please reopen the page.';render()});
+}
+async function create(){
+ if(WS){wsSend({t:'create',name:myName()});return}
+ const A='ABCDEFGHJKLMNPRSTUVWXYZ';let c;
+ for(let i=0;i<6;i++){c=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');try{const g=await db.doc('games/'+c).get();if(!g.exists)break}catch(e){break}}
+ H=newGame(c,me,myName());hosting=true;code=c;S=H;becomeHost(H);H=S;openGame(c);commit();
+}
+function startLocal(){local=true;hosting=true;H=newGame('LOCAL','p1',myName());viewer='p1';S=H;render()}
+function takeover(){if(!S||!S.players[me])return;const d=clone(S);d.host=me;hosting=false;becomeHost(d);commit()}
+
+const joinLink=c=>WS?(lanBase||location.origin)+'/?room='+c:ART_URL+'#'+c;
+function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
+function wsSend(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));else wsQ.push(o)}
+function wsConnect(){
+ ws=new WebSocket((location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws');
+ ws.onopen=()=>{ws.send(JSON.stringify({t:'hello',uid:me}));if(code&&S)ws.send(JSON.stringify({t:'join',room:code,name:myName()}));const q=wsQ;wsQ=[];for(const o of q)ws.send(JSON.stringify(o));if(notice==='Reconnecting…'){notice='';render()}};
+ ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(m.t==='state'){S=m.s;code=S.code;try{history.replaceState(null,'','?room='+code)}catch(e){}render()}
+  else if(m.t==='err'){notice=m.m;render()}};
+ ws.onclose=()=>{if(S){notice='Reconnecting…';render()}setTimeout(wsConnect,1500)};
+}
+(async()=>{
+ if(WS){me=ls.get('blast_uid');if(!me){me='u'+Math.random().toString(36).slice(2,12);ls.set('blast_uid',me)}
+  $('#bCreate').disabled=false;$('#bJoin').disabled=false;$('#onl').textContent='Online ready. Create a game, then let friends scan the QR code.';
+  wsConnect();try{const r=await fetch('/info');const j=await r.json();if(j.lan)lanBase=j.lan}catch(e){}
+  if(/^[A-Z]{4}$/.test(hashCode)){if(ls.get('tes_name'))openGame(hashCode);else{$('#onl').textContent='Enter your name and tap Join to enter game '+hashCode+'.';$('#nm').focus()}}
+  return}
+ const tmo=new Promise(r=>setTimeout(()=>r(null),12000));
+ const cl=window.claude&&window.claude.use?window.claude:null;
+ if(cl){[db]=await Promise.all([Promise.race([cl.use('db'),tmo])]);const u=await Promise.race([cl.use('user'),tmo]);me=u?await u.id():null}
+ const ok=db&&me;const o=$('#onl');
+ if(o)o.textContent=ok?'Online ready. Create a game and share the code with friends.':'Online play is not available here (you need to be signed in and the page shared with you). You can still pass and play.';
+ if(ok){$('#bCreate').disabled=false;$('#bJoin').disabled=false;if(/^[A-Z]{4}$/.test(hashCode)&&ls.get('tes_name'))openGame(hashCode)}
+})();
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act(b.dataset.a,b.dataset,b)});
+$('#bCreate').onclick=()=>create();
+$('#bJoin').onclick=()=>{const c=$('#cd').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(c))openGame(c)};
+$('#bLocal').onclick=startLocal;
+$('#hdr').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const link=joinLink(code);
+ navigator.clipboard.writeText(link).then(()=>{b.textContent='Copied'},()=>{b.textContent=link})});
+
+/* ---------- үйлдлүүд ---------- */
+function act(a,d){
+ const v=actor();const P=S&&S.players[v];
+ switch(a){
+  case 'team':send({t:'team',team:+d.team});break;
+  case 'lteam':apply(H,d.u,{t:'team',team:+d.team},Date.now());commit();break;
+  case 'kick':send({t:'kick',who:d.u});break;
+  case 'ladd':{const n=$('#lname').value.trim();if(!n)return;const id='p'+(Object.keys(H.players).length+1)+'_'+H.nid;apply(H,id,{t:'join',name:n},Date.now());commit();break}
+  case 'exp':{const e=Object.assign({},S.settings.exp);e[d.k]=e[d.k]?0:1;send({t:'settings',teams:S.settings.teams,exp:e,short:S.settings.short});break}
+  case 'short':send({t:'settings',teams:S.settings.teams,exp:S.settings.exp,short:S.settings.short?0:1});break;
+  case 'teams':send({t:'settings',teams:S.settings.teams+(+d.d),exp:S.settings.exp,short:S.settings.short});break;
+  case 'start':send({t:'start'});break;
+  case 'restart':send({t:'restart'});break;
+  case 'card':{const id=+d.id;if(pick&&pick.mode==='one'){pick.id=id;render();return}sel.has(id)?sel.delete(id):sel.add(id);render();break}
+  case 'play':{const cl=selInfo();if(!cl)return;const k=effKind(cl);
+   if(cl.kind==='angel'){pick={mode:'as'};render();return}
+   if(needsTarget(k)||k==='triple'){pick={mode:'target',kind:k,named:null};render();return}
+   send({t:'play',ids:[...sel]});sel.clear();break}
+  case 'as':{const k=d.k;if(needsTarget(k)||k==='triple'){pick={mode:'target',kind:k,as:k,named:null};render();return}send({t:'play',ids:[...sel],as:k});sel.clear();pick=null;break}
+  case 'rage':pick={mode:'target',kind:'rage'};render();break;
+  case 'tgt':{if(pick.kind==='rage'){send({t:'rage',target:d.u});pick=null;break}if(pick.kind==='triple'&&!pick.named){pick.target=d.u;render();return}send({t:'play',ids:[...sel],target:d.u,named:pick.named,as:pick.as});sel.clear();pick=null;break}
+  case 'named':{pick.named=d.k;if(pick.target){send({t:'play',ids:[...sel],target:pick.target,named:d.k,as:pick.as});sel.clear();pick=null}else render();break}
+  case 'blindplay':send({t:'blindplay'});break;
+  case 'zombie':send({t:'zombie',target:d.u||null});break;
+  case 'clair':send({t:'clair'});break;
+  case 'choice':send({t:'resp',choice:d.c});break;
+  case 'arma':send({t:'resp',give:d.g});break;
+  case 'cancel':pick=null;render();break;
+  case 'draw':sel.clear();send({t:'draw'});break;
+  case 'nope':send({t:'nope'});break;
+  case 'defuse':send({t:'defuse'});break;
+  case 'hold':send({t:'hold'});break;
+  case 'givedef':send({t:'givedef'});break;
+  case 'pos':{const w=S.waits[0];const n=S.deck.length;let p=d.p==='bottom'?n:d.p==='rand'?Math.floor(Math.random()*(n+1)):d.p==='in'?(+$('#posin').value||1)-1:+d.p;send({t:'resp',pos:Math.max(0,Math.min(n,p))});break}
+  case 'giveone':{const id=pick&&pick.id;if(id==null)return;send({t:'resp',id});pick=null;break}
+  case 'mv':{const i=+d.i,j=i+(+d.d);if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];render();break}
+  case 'arrok':send({t:'resp',order:arr});arr=null;break;
+  case 'dig':send({t:'resp',choice:d.c});break;
+  case 'pickd':send({t:'resp',id:+d.id});break;
+  case 'view':cover=d.u;render();break;
+  case 'reveal':viewer=cover;cover=null;sel.clear();pick=null;arr=null;render();break;
+  case 'take':takeover();break;
+  case 'clr':notice='';render();break;
+ }
+}
+function effKind(cl){const P=S.players[actor()];if(cl.kind==='bark'&&P&&(P.front||[]).includes('bark'))return 'bark2';return cl.kind}
+function selInfo(){const P=S.players[actor()];if(!P)return null;const ks=[...sel].map(i=>(P.hand.find(c=>c.i===i)||{}).k).filter(Boolean);if(ks.length!==sel.size||!ks.length)return null;return classify(S,ks)}
+
+/* ---------- зурах ---------- */
+const tc=t=>TEAMS[t]?TEAMS[t].c:'#999';
+const card=(c,o={})=>{const k=K[c.k]||['?','#999','base'];const cls='c'+(o.mini?' mini':'')+(o.big?' big':'')+(o.sel?' sel':'')+(isBomb(c.k)?' bomb':'');
+ return `<button class="${cls}" style="--cc:${k[1]}" ${o.a?`data-a="${o.a}" data-id="${c.i}"`:'disabled'} aria-label="${esc(k[0])}"><span class="st">${esc(SETS[k[2]])}</span><svg viewBox="0 0 64 64" aria-hidden="true">${IC[c.k]||''}</svg><span class="n">${esc(k[0])}</span></button>`};
+const kcard=k=>card({k,i:0},{mini:1});
+const detail=k=>`<div class="detail">${card({k,i:0},{big:1})}<div><h3 class="disp" style="margin:0;font-size:22px">${esc(K[k][0])}</h3><span class="mut">${esc(SETS[K[k][2]])} pack</span><p>${esc(K[k][5])}</p></div></div>`;
+const bar=(until,len)=>`<div class="bar"><i data-until="${until}" data-len="${len}"></i></div>`;
+function timers(){for(const i of document.querySelectorAll('[data-until]')){const r=Math.max(0,+i.dataset.until-Date.now());i.style.width=Math.min(100,r/+i.dataset.len*100)+'%'}
+ for(const s of document.querySelectorAll('[data-secs]'))s.textContent=Math.ceil(Math.max(0,+s.dataset.secs-Date.now())/1000)+' s'}
+function hdr(){
+ $('#hdr').innerHTML=code&&!local?`<span class="pill">Code: ${esc(code)}</span><button data-copy>Copy link</button>`:local?'<span class="pill">Pass and play</span>':'';
+}
+function render(){
+ hdr();if(!S){if(notice){app.innerHTML=`<div class="box"><p>${esc(notice)}</p><button onclick="location.hash='';location.reload()">Home</button></div>`}return}
+ let h=notice?`<div class="box row" style="justify-content:space-between"><span>${esc(notice)}</span><button data-a="clr">OK</button></div>`:'';
+ h+=S.phase==='lobby'?lobby():game();
+ app.innerHTML=h;timers();
+}
+function lobby(){
+ const v=actor(),isH=S.host===v||local,ids=Object.keys(S.players);
+ let h=`<div class="box"><h2 class="disp" style="font-size:28px;margin:0 0 4px">Lobby</h2>`;
+ h+=local?`<p>Add players and assign teams. Pass the device around during the game.</p><div class="row"><input id="lname" placeholder="Player name" maxlength="16"><button data-a="ladd">Add</button></div>`
+  :`<div class="qrrow"><div class="qr" aria-label="QR code to join">${qrSvg(joinLink(code))}</div><div><p style="margin-top:0">Scan the QR code to join, or enter the code <b class="pill">${esc(code)}</b>.</p><p class="mut" style="overflow-wrap:anywhere">${esc(joinLink(code))}</p>${WS?'':'<p class="mut">Players need access to this page (Contributor) to join.</p>'}<p>Pick your team below.</p></div></div>`;
+ h+=`<div class="teams" style="margin-top:12px">`;
+ for(let t=0;t<S.settings.teams;t++){const mem=ids.filter(u=>S.players[u].team===t).sort((a,b)=>S.players[a].j-S.players[b].j);
+  h+=`<div class="team"><h3><span class="dot" style="background:${tc(t)}"></span>${TEAMS[t].n} team</h3>`;
+  h+=mem.map(u=>`<div class="row" style="justify-content:space-between;margin:4px 0"><span>${esc(S.players[u].name)}${u===S.host&&!local?' <span class="mut">(host)</span>':''}${u===me&&!local?' <span class="mut">(you)</span>':''}</span>${local?`<select aria-label="team" onchange="this.nextElementSibling.dataset.team=this.value;this.nextElementSibling.click()">${TEAMS.slice(0,S.settings.teams).map((x,i)=>`<option value="${i}"${i===t?' selected':''}>${x.n}</option>`).join('')}</select><button hidden data-a="lteam" data-u="${esc(u)}" data-team="${t}"></button>`:isH&&u!==v?`<button data-a="kick" data-u="${esc(u)}" style="min-height:32px;padding:2px 8px">Remove</button>`:''}</div>`).join('')||'<p class="mut">Empty</p>';
+  if(!local&&S.players[v]&&S.players[v].team!==t)h+=`<button data-a="team" data-team="${t}">Join this team</button>`;
+  h+=`</div>`}
+ h+=`</div>`;
+ if(isH){h+=`<h3>Settings</h3><div class="row"><span>Teams:</span><button data-a="teams" data-d="-1" ${S.settings.teams<=2?'disabled':''}>−</button><b>${S.settings.teams}</b><button data-a="teams" data-d="1" ${S.settings.teams>=5?'disabled':''}>+</button></div>
+  <div class="row" style="margin-top:8px"><button data-a="short" ${S.settings.short?'class="pri"':''}>${S.settings.short?'✓ ':''}Short deck</button><span class="mut">Trims the deck to fit the player count so games with many packs don't drag.</span></div><p style="margin:12px 0 4px">Expansion packs:</p><div class="row">${Object.keys(SETS).filter(k=>k!=='base').map(k=>`<button data-a="exp" data-k="${k}" ${S.settings.exp[k]?'class="pri"':''}>${S.settings.exp[k]?'✓ ':''}${SETS[k]}</button>`).join('')}</div>`;
+  const used=new Set(ids.map(u=>S.players[u].team)).size;
+  h+=`<div class="row" style="margin-top:16px"><button class="pri" data-a="start" ${used<2?'disabled':''}>Start game (${ids.length} players)</button>${used<2?'<span class="mut">Need players on at least 2 teams</span>':''}</div>`}
+ else h+=`<p class="mut">Waiting for the host to start…</p>`;
+ h+=`</div>`+reference();
+ return h;
+}
+function reference(){
+ const ks=Object.keys(K).filter(k=>{const s=K[k][2];return s==='base'||S.settings.exp[s]});
+ return `<details class="box"><summary><b>Гарын авлага: дүрэм ба картууд (Rules guide)</b></summary>
+ <ol style="padding-left:20px">
+ <li><b>Зорилго:</b> Bomb сугалахаас зайлсхий. Багийн дор хаяж нэг гишүүн амьд үлдсэн сүүлийн баг ялна.</li>
+ <li><b>Суудал:</b> 2–5 баг, баг бүрт 1–5 хүн. Баг баг ээлжилж сууна (Red 1 → Blue 1 → Red 2 → Blue 2 …).</li>
+ <li><b>Эхлэл:</b> Хүн бүр 1 Defuse + 7 карт авна. Овоонд (тоглогчийн тоо − 1) Bomb хийнэ (Time Bomb багц асаалттай бол нэг нь Time Bomb).</li>
+ <li><b>Ээлж:</b> Хүссэн тооны карт тоглоно (эсвэл огт тоглохгүй), эцэст нь <b>Draw</b> дарж овооноос 1 карт сугална. Сугалснаар ээлж дуусна.</li>
+ <li><b>Bomb сугалбал:</b> 20 секундийн дотор Defuse хэрэглэнэ. Defuse байхгүй бол <b>багийн гишүүн тань өөрийн Defuse-ээ өгч аварч болно</b>. Хэн ч туслахгүй бол хасагдана. Defuse байгаа ч хугацаа дуусвал автоматаар хэрэглэгдэнэ.</li>
+ <li><b>Bomb буцаах:</b> Тайлсны дараа Bomb-ийг овооны дээрээс хэд дэх байрлалд хийхээ тоогоор оруулна (1 = хамгийн дээд). Бусад нь харахгүй.</li>
+ <li><b>Магадлал:</b> "Chance of drawing a bomb" нь овоонд үлдсэн Bomb-ийн тоог үлдсэн картын тоонд хуваасан утга. Буцааж хийсэн Bomb-ийн байрлалыг тооцохгүй.</li>
+ <li><b>Nope:</b> Карт тоглогдсоны дараа 4 секундийн цонх нээгдэнэ. Хэн ч Nope тоглож болно, Nope-г дахин Nope-оор буцааж болно. Bomb, Defuse, Twin, Revive-ийг Nope хийж болохгүй.</li>
+ <li><b>Амьтны хослол:</b> Ижил 2 амьтан = сонгосон хүнээс санамсаргүй карт булаана. Ижил 3 = картын нэр хэлж, байвал авна. 5 өөр амьтан = хаягдлаас хүссэнээ авна. Wild Animal аль ч амьтныг орлоно.</li>
+ <li><b>Attack давхардал:</b> Attack-д өртөж байгаа хүн Attack тоглобол үлдсэн ээлжүүд нь дараагийн хүнд шилжиж, дээр нь 2 нэмэгдэнэ.</li>
+ <li><b>Хариу хүлээх:</b> Favor, Alter the Future гэх мэт сонголтод 30 секунд өгнө. Хугацаа дуусвал санамсаргүй сонголт хийгдэнэ.</li>
+ <li><b>Овоо дуусвал:</b> Гартаа Bomb хадгалсан хүмүүс хасагдана, дараа нь хамгийн олон амьд гишүүнтэй баг ялна.</li>
+ <li><b>NOW картууд:</b> Alter the Future 3x NOW, Shuffle NOW, Feed the Dead-ийг бусдын ээлжинд ч тоглож болно (хүлээгдэж буй үйлдэл байхгүй үед).</li>
+ <li><b>Blind:</b> Blind Curse-д өртсөн хүн картаа харахгүй. Ээлжиндээ "Play a random card" дарж санамсаргүй карт тоглоно, эсвэл сугална. Сугалмагц дахин хардаг болно.</li>
+ <li><b>Revive:</b> Зөвхөн Bomb сугалах үед Defuse-ийн оронд тоглоно. Хасагдсан хүн байвал нэгийг заавал амилуулж, 2 Bomb овоонд нуугдана. Clairvoyance-тай хүмүүс хаана нуусныг харж болно.</li>
+ <li><b>Good vs Evil:</b> Angel, Demon хоёр ширээн дээр эхэлнэ. Armageddon-оор хэн Angel авахыг шийднэ. Angel-ийг ямар ч картын үйлдлээр тоглоод ширээн дээр буцаана.</li>
+ <li><b>Rage token (Rage багц):</b> Тоглоомын эхэнд нэг тоглогч санамсаргүйгээр Rage token авна. Тэр өөрийн ээлжинд токеноо өөр тоглогчид шилжүүлж, түүнээс санамсаргүй 1 карт булааж авна. Үүнийг Nope хийж болохгүй. Токен эзэмшигч хасагдвал дараагийн амьд тоглогчид шилжинэ.</li>
+ <li><b>Booby Trap:</b> Сугалахад аюулгүй. Харин Pair, Steal, Rage гэх мэтээр булааж авсан хүн дээр тэснэ.</li>
+ <li><b>Defuse-ийн тоо:</b> Эх хувилбарын адил нийт 6 (2–3 тоглогчтой бол овоонд зөвхөн 2 нэмнэ).</li>
+ <li><b>Онлайн:</b> Хост тоглоом үүсгэж кодоо хуваалцана. Тоглогч бүр өөрийн утсаар нэгдэж багаа сонгоно. Хост гарвал өөр тоглогч "Take over hosting" дарж үргэлжлүүлнэ.</li>
+ </ol>
+ <p><b>Картууд</b> (идэвхтэй багцууд):</p>
+ <div class="ref">${ks.map(k=>`<div class="it">${kcard(k)}<div><b>${esc(K[k][0])}</b> <span class="mut">· ${SETS[K[k][2]]}</span><br>${esc(K[k][5])}</div></div>`).join('')}</div></details>`;
+}
+function game(){
+ const v=actor(),P=S.players[v],cu=S.order[S.cur],C=S.players[cu];
+ const w0=S.waits[0];
+ if(pick&&pick.mode==='one'&&!(w0&&(((w0.t==='give'||w0.t==='potluck')&&w0.who===v)||(['garbage','feed','rob'].includes(w0.t)&&w0.need.includes(v)))))pick=null;
+ if(arr&&!(w0&&w0.t==='arrange'&&w0.who===v))arr=null;
+ let h='';
+ if(local&&!cover&&S.phase==='play'){const need=w0?(w0.who||(w0.need&&w0.need[0])):S.pending?null:cu;
+  if(need&&need!==v)h+=`<div class="box prompt row" style="justify-content:space-between"><span><b>${esc(S.players[need].name)}</b> needs to act now.</span><button class="pri" data-a="view" data-u="${esc(need)}">Pass the device</button></div>`}
+ if(local&&cover){return `<div class="cover"><h2 class="disp" style="font-size:36px">${esc(S.players[cover].name)}</h2><p>Hand the device to ${esc(S.players[cover].name)}. Everyone else, look away.</p><button class="pri" data-a="reveal">I am ${esc(S.players[cover].name)}: show my cards</button></div>`}
+ // төлөв
+ const bombs=S.bombsLeft!=null?S.bombsLeft:S.deck.filter(c=>isBomb(c.k)).length,odds=S.deck.length?bombs/S.deck.length:0,tb=S.tbUp?S.deck.findIndex(c=>c.k==='timebomb'):-1;
+ const top=S.discard[S.discard.length-1];
+ h+=`<section class="box status" style="margin-top:12px"><div class="turn">${S.phase==='over'?`<span class="mut">Game over</span><h2>${S.winner>=0?`<span style="color:${tc(S.winner)}">${TEAMS[S.winner].n}</span> wins`:'Draw'}</h2>`:`<span class="mut">Turn</span><h2><span class="dot" style="display:inline-block;width:16px;height:16px;background:${tc(C.team)}"></span> ${esc(C.name)}${cu===v?' (you)':''}</h2><div class="mut">${S.turns>1?`<b style="color:var(--ink)">${S.turns} turns</b> left`:'1 turn'} · direction ${S.dir>0?'→':'←'}</div>`}
+  <div class="mut" style="margin-top:4px">Deck: <b style="color:var(--ink)">${S.deck.length}</b> · Discard: <b style="color:var(--ink)">${top?esc(kn(top.k)):'—'}</b>${tb>=0?`<br><b style="color:var(--red)">Time Bomb face up at position ${tb+1}</b>`:''}${S.mat?`<br>Table: Angel ${S.mat.god?'<b style="color:var(--ink)">on table</b>':'in a hand'} · Demon <b style="color:var(--ink)">on table</b>`:''}${S.stash&&S.stash.length?`<br>Tower crown: ${S.stash.length} cards waiting`:''}</div></div>
+  <div class="odds"><span class="mut">Chance of drawing a bomb</span><div><b>${Math.round(odds*100)}%</b></div><div class="meter" role="img" aria-label="${Math.round(odds*100)} percent"><i style="width:${odds*100}%"></i></div><div class="mut" style="margin-top:4px">${bombs} bombs / ${S.deck.length} cards</div></div></section>`;
+ const PR=prompt(v,P);h+=PR;
+ if(P&&P.alive&&S.phase==='play')h+=hand(v,P);
+ else if(P&&!P.alive&&S.phase==='play')h+=`<div class="box"><b>You're out.</b> If someone draws a Bomb and plays Revive, they can bring you back.</div>`;
+ h+=`<div class="box"><div class="seats">${S.order.map((u,i)=>{const p=S.players[u];return `<span class="seat${i===S.cur&&S.phase==='play'?' cur':''}${p.alive?'':' dead'}"><span class="dot" style="background:${tc(p.team)}"></span>${esc(p.name)}${u===v?' (you)':''} · ${p.hand.length} cards${S.rage===u?' <b class="tag" style="background:#7f1d1d">RAGE</b>':''}${p.blind?' <b class="tag">BLIND</b>':''}${p.tower?` <b class="tag" style="background:#ca8a04">TOWER ${(p.stash||[]).length}</b>`:''}${p.itt?` <b class="tag" style="background:#0f766e">I'LL TAKE THAT: ${esc(nm(S,p.itt))}</b>`:''}${(p.front||[]).length?' <b class="tag" style="background:#db2777">TWIN</b>':''}${p.hand.filter(c=>c.m).map(c=>` <b class="tag" style="background:#be185d">MARKED: ${esc(kn(c.k))}</b>`).join('')}</span>`}).join('')}</div>
+ ${local?`<div class="row" style="margin-top:10px"><span class="mut">Device is with:</span>${S.order.map(u=>`<button data-a="view" data-u="${esc(u)}" ${u===v?'class="pri"':''} style="min-height:36px;padding:2px 10px">${esc(S.players[u].name)}</button>`).join('')}</div>`:''}</div>`;
+ if(P&&S.priv&&S.priv[v]){const pv=S.priv[v];h+=`<div class="box"><b>Only you can see:</b> ${esc(pv.title)}<div class="hand" style="margin-top:8px">${pv.cards.length?pv.cards.map((k,i)=>`<div style="text-align:center"><span class="mut">${i+1}</span><br>${kcard(k)}</div>`).join(''):'<span class="mut">empty</span>'}</div></div>`}
+ h+=`<div class="box"><b>Game log</b><ul class="log">${S.log.slice().reverse().map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`;
+ h+=reference();
+ if(!WS&&!local&&S.players[me]&&S.host!==me)h+=`<p class="mut">If the host (${esc(nm(S,S.host))}) has left: <button data-a="take" style="min-height:34px;padding:2px 10px">Take over hosting</button></p>`;
+ return h;
+}
+function prompt(v,P){
+ if(S.phase==='over')return `<div class="box prompt"><h2 class="disp" style="font-size:30px;margin:0">${S.winner>=0?esc(TEAMS[S.winner].n)+' team wins!':'Draw'}</h2><p>${S.order.filter(u=>S.players[u].team===S.winner).map(u=>esc(S.players[u].name)).join(', ')}</p>${S.host===v||local?'<button class="pri" data-a="restart">Play again</button>':'<p class="mut">Waiting for the host to start a new game</p>'}</div>`;
+ const w=S.waits[0],pd=S.pending;
+ const late=(w&&Date.now()>w.until+8000)||(pd&&Date.now()>pd.until+8000);
+ const tail=late&&!WS&&!local&&S.host!==me&&S.players[me]?`<p>The host isn't responding. <button data-a="take">Take over hosting</button></p>`:'';
+ const has=k=>P&&P.alive&&P.hand.some(c=>c.k===k);
+ if(w){const who=w.who?S.players[w.who]:null;const secs=`<span class="mut" data-secs="${w.until}"></span>`;
+  if(w.t==='bomb'){
+   const mine=w.who===v,tm=P&&P.alive&&!mine&&P.team===who.team,hasD=has('defuse');
+   const what=w.card&&w.card.k==='bomb'?'DREW A BOMB!':w.booby?'STOLE A BOOBY TRAP!':w.demon?'GOT THE DEMON!':'IS THE TWIN TARGET!';
+   let b=`<div class="box prompt alarm"><h2 class="disp" style="font-size:34px;margin:0">${mine?'YOU '+what.replace('IS THE','ARE THE'):esc(who.name)+' '+what}</h2><p style="margin:6px 0 0">Defuse it or explode.</p>`;
+   if(mine){const dead=S.order.filter(u=>!S.players[u].alive);
+    b+=`<div class="row" style="margin-top:10px">${hasD||P.blind?`<button class="pri" data-a="defuse">${P.blind?'Try to Defuse (you are Blind)':'Use Defuse'}</button>`:'<span>You have no Defuse. Waiting to see if a teammate saves you…</span>'}${w.canHold?'<button data-a="hold">Keep it (Armor)</button>':''}</div>`;
+    if(has('revive')&&w.card&&w.card.k==='bomb')b+=`<div class="row" style="margin-top:8px">${dead.length?dead.map(u=>`<button data-a="zombie" data-u="${esc(u)}">Revive ${esc(S.players[u].name)} instead</button>`).join(''):'<button data-a="zombie">Use Revive instead</button>'}</div>`}
+   else if(tm)b+=`<p>That's your teammate! ${hasD?'':'You have no Defuse either.'}</p>${hasD?`<button class="pri" data-a="givedef">Give my Defuse to ${esc(who.name)}</button>`:''}`;
+   else b+=`<p>Waiting to see if they defuse it…</p>`;
+   return b+`<div>${secs}</div>${bar(w.until,BOMB_MS)}${tail}</div>`}
+  let b=`<div class="box prompt">`;
+  if(['garbage','feed','rob'].includes(w.t)){const need=P&&w.need.includes(v);
+   const lab={garbage:'Garbage Collection: pick 1 card to shuffle into the deck.',feed:'Feed the Dead: pick 1 card to give to '+esc(nm(S,w.to))+'.',rob:'Grave Robber: pick 1 card to shuffle into the deck.'}[w.t];
+   b+=`<b>${need?lab:esc(kn(w.t==='rob'?'robber':w.t))+': others are picking cards…'}</b>`;
+   if(need)b+=`<div class="row" style="margin-top:8px"><button class="pri" data-a="giveone" ${pick&&pick.id!=null?'':'disabled'}>Confirm selected card</button></div>`;
+   if(need&&(!pick||pick.mode!=='one'))pick={mode:'one',id:null}}
+  else if(w.who!==v){b+=`<b>${esc(who.name)}</b> ${({place:w.rev?'is hiding a Bomb (Revive)':'is putting the Bomb back',bury:'is burying a card',give:'is choosing a card to give',arrange:'is arranging the future',dig:'is digging deeper',pick:'is picking from the discard pile',potluck:'is choosing a card for Potluck',heck:'is Raising Heck',arma1:'is setting up Armageddon',arma2:'must keep or swap the hidden card'})[w.t]||'is choosing'}…`;
+   if(w.t==='place'&&w.rev&&has('clair')&&!(w.watch||[]).includes(v))b+=`<div class="row" style="margin-top:8px"><button class="pri" data-a="clair">Play Clairvoyance: watch where it goes</button></div>`}
+  else switch(w.t){
+   case 'place':case 'bury':{const n=S.deck.length;b+=`<b>${w.t==='bury'?'Bury: '+esc(kn(w.card.k)):w.tb?'Put the Time Bomb back (everyone sees where)':w.rev?'Hide the Bomb (Revive)'+(w.second?' — a second Bomb follows':''):'Put the Bomb back into the deck'}</b>${w.t==='bury'?'<div style="margin:6px 0">'+kcard(w.card.k)+'</div>':''}
+    <p style="margin:6px 0">The deck has ${n} cards. Which position from the top? (1 = top, ${n+1} = bottom)</p>
+    <div class="row"><input id="posin" class="posin" type="number" inputmode="numeric" min="1" max="${n+1}" value="1" aria-label="Position"><button class="pri" data-a="pos" data-p="in">Put it here</button></div>
+    <div class="row" style="margin-top:8px"><button data-a="pos" data-p="0">Top</button>${n>=1?'<button data-a="pos" data-p="1">2nd</button>':''}${n>=2?'<button data-a="pos" data-p="2">3rd</button>':''}<button data-a="pos" data-p="bottom">Bottom</button><button data-a="pos" data-p="rand">Random</button></div>`;break}
+   case 'give':case 'potluck':b+=(w.t==='give'?`<b>${esc(nm(S,w.to))}</b> asked you for a Favor. Pick a card from your hand to give.`:'<b>Potluck:</b> pick a card from your hand to put face down on top of the deck.')+`<div class="row" style="margin-top:8px"><button class="pri" data-a="giveone" ${pick&&pick.id!=null?'':'disabled'}>${w.t==='give'?'Give':'Put on top'}</button></div>`;if(!pick||pick.mode!=='one')pick={mode:'one',id:null};break;
+   case 'arrange':{if(!arr||arr.length!==w.n)arr=[...Array(w.n).keys()];const top=S.deck.slice(0,w.n);b+=`<b>${w.share?'Share the Future':'Alter the Future'}:</b> set the order (1 = top).<div class="hand" style="margin-top:8px">${arr.map((x,i)=>`<div style="text-align:center"><span class="mut">${i+1}</span><br>${kcard(top[x].k)}<div class="row" style="justify-content:center;gap:4px"><button data-a="mv" data-i="${i}" data-d="-1" style="min-height:36px;padding:0 10px" aria-label="Up">‹</button><button data-a="mv" data-i="${i}" data-d="1" style="min-height:36px;padding:0 10px" aria-label="Down">›</button></div></div>`).join('')}</div><button class="pri" data-a="arrok" style="margin-top:8px">Confirm</button>`;break}
+   case 'dig':b+=`<b>Dig Deeper:</b> the top card is ${S.deck[0]?esc(kn(S.deck[0].k)):'—'}.<div style="margin:6px 0">${S.deck[0]?kcard(S.deck[0].k):''}</div><div class="row"><button class="pri" data-a="dig" data-c="keep">Take it</button><button data-a="dig" data-c="next">Take the next one instead</button></div>`;break;
+   case 'heck':b+=`<b>Raising Heck:</b> the bottom card is ${esc(kn(w.card.k))}.<div style="margin:6px 0">${kcard(w.card.k)}</div><div class="row"><button class="pri" data-a="choice" data-c="keep">Keep it</button><button data-a="choice" data-c="top">Put it on top of the deck</button></div>`;break;
+   case 'pick':{const seen=new Set();b+=`<b>Pick 1 card from the discard pile:</b><div class="hand" style="margin-top:8px">${S.discard.filter(c=>!seen.has(c.k)&&seen.add(c.k)).map(c=>card(c,{a:'pickd',mini:1})).join('')}</div>`;break}
+   case 'arma1':b+=`<b>Armageddon:</b> which card goes face down in front of ${esc(nm(S,w.target))}? You keep the other. They may swap.<div class="row" style="margin-top:8px"><div style="text-align:center">${kcard('angel')}<br><button data-a="arma" data-g="angel">Give Angel</button></div><div style="text-align:center">${kcard('demon')}<br><button data-a="arma" data-g="demon">Give Demon</button></div></div>`;break;
+   case 'arma2':b+=`<b>Armageddon:</b> ${esc(nm(S,w.by))} put a hidden card in front of you. One is the Angel, one is the Demon. Keep it or swap?<div class="row" style="margin-top:8px"><button class="pri" data-a="choice" data-c="keep">Keep mine</button><button data-a="choice" data-c="swap">Swap</button></div>`;break;
+  }
+  return b+`<div>${secs}</div>${bar(w.until,WAIT_MS)}${tail}</div>`;
+ }
+ if(pd){const hasN=has('nope');
+  return `<div class="box prompt"><b>${esc(nm(S,pd.by))}</b>: ${esc(pd.label)}${pd.target?' → '+esc(nm(S,pd.target)):''}${pd.nopes?` <span class="pill">${pd.nopes%2?'Noped':'Yup'} ×${pd.nopes}</span>`:''}<div class="row" style="margin-top:8px">${hasN?'<button class="dang" data-a="nope">Play NOPE!</button>':''}<span class="mut" data-secs="${pd.until}"></span></div>${bar(pd.until,NOPE_MS)}${tail}</div>`}
+ if(S.order[S.cur]===v)return `<div class="box prompt"><b>Your turn.</b> ${P&&P.blind?'You are Blind: play a random card or draw.':'Play cards, or tap <b>Draw</b> to end your turn.'}</div>`;
+ return '';
+}
+function hand(v,P){
+ const canAct=P.alive&&!S.pending&&!S.waits.length&&S.phase==='play';
+ const myTurn=canAct&&S.order[S.cur]===v;
+ const one=pick&&pick.mode==='one';
+ let h=`<div class="box"><div class="row" style="justify-content:space-between"><b>Your hand (${P.hand.length})${P.blind?' — BLIND':''}</b><span class="row">${myTurn&&S.rage===v?'<button class="dang" data-a="rage">Use Rage token</button>':''}${myTurn&&P.blind&&P.hand.length?'<button data-a="blindplay">Play a random card</button>':''}${myTurn?'<button class="pri" data-a="draw">Draw</button>':''}</span></div>`;
+ if((P.front||[]).length)h+=`<p class="mut" style="margin:6px 0">In front of you: Twin (waiting for the other one)</p>`;
+ h+=`<div class="hand" style="margin-top:10px">`;
+ if(P.blind){const hid=P.hand.slice().sort((a,b)=>(a.i*7919%101)-(b.i*7919%101));
+  h+=hid.map(c=>c.m?card(c,{a:'card',sel:one?pick.id===c.i:sel.has(c.i)}):`<button class="c back${(one?pick.id===c.i:false)?' sel':''}" style="--cc:#3a2f1c" data-a="card" data-id="${c.i}" aria-label="Hidden card"><span class="st">Blind</span><svg viewBox="0 0 64 64" aria-hidden="true">${IC.back}</svg><span class="n">?</span></button>`).join('')+`</div>`;
+  if(!one)sel.clear();return h+`</div>`}
+ const sorted=P.hand.slice().sort((a,b)=>Object.keys(K).indexOf(a.k)-Object.keys(K).indexOf(b.k));
+ h+=sorted.map(c=>card(c,{a:'card',sel:one?pick.id===c.i:sel.has(c.i)})).join('')+`</div>`;
+ const first=one?P.hand.find(c=>c.i===pick.id):P.hand.find(c=>sel.has(c.i));
+ if(first)h+=detail(first.k);
+ if(canAct&&!one){const cl=selInfo();const k=cl?effKind(cl):null;
+  if(pick&&pick.mode==='as'){h+=`<div class="info"><b>Play the Angel as which card?</b><div class="row" style="margin-top:6px">${ANGEL_AS.filter(x=>(myTurn||NOW.has(x))&&canPlayKind(S,v,x)).map(x=>`<button data-a="as" data-k="${x}" style="min-height:36px;padding:2px 10px">${esc(K[x][0])}</button>`).join('')}</div><button data-a="cancel" style="margin-top:8px">Cancel</button></div>`}
+  else if(pick&&pick.mode==='target'){const kk=pick.kind==='rage'?'steal':pick.kind;const others=S.order.filter(u=>validTarget(S,v,kk,u));
+   h+=`<div class="info">`;
+   if(pick.kind==='triple'&&pick.target)h+=`<b>Which card do you ask for?</b><div class="row" style="margin-top:6px">${Object.keys(K).filter(x=>!['bomb','timebomb','demon'].includes(x)).map(x=>`<button data-a="named" data-k="${x}" style="min-height:36px;padding:2px 10px">${esc(K[x][0])}</button>`).join('')}</div>`;
+   else h+=`<b>${pick.kind==='feed'?'Which dead player do you feed?':pick.kind==='rage'?'Who gets the Rage token? You steal a random card from them.':pick.kind==='bark2'?'Both Twins: who must Defuse or explode?':'Choose a player'}</b><div class="row" style="margin-top:6px">${others.map(u=>`<button data-a="tgt" data-u="${esc(u)}"><span class="dot" style="display:inline-block;background:${tc(S.players[u].team)}"></span> ${esc(S.players[u].name)} (${S.players[u].hand.length})</button>`).join('')||'<span>Nobody to choose</span>'}</div>`;
+   h+=`<button data-a="cancel" style="margin-top:8px">Cancel</button></div>`}
+  else if(sel.size){const ok=cl&&(myTurn||NOW.has(k)||cl.kind==='angel')&&(cl.kind==='angel'||canPlayKind(S,v,k));
+   if(myTurn||ok)h+=`<div class="row" style="margin-top:10px"><button class="pri" data-a="play" ${ok?'':'disabled'}>${cl?(ok?'Play: ':'Cannot play now: ')+esc(k==='pair'?'Pair (steal random)':k==='triple'?'Three of a Kind (name a card)':k==='five'?'Five Different (take from discard)':k==='bark2'?'Twin (choose a target)':(cl.clone?'Clone > ':'')+kn(k)):'Not a valid play'}</button></div>`}
+ }
+ return h+`</div>`;
+}
+}
+</script>
+</body>
+</html>
